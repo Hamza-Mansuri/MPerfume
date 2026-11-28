@@ -4,6 +4,9 @@ node_modules/
 !.env.example
 frontend/dist/
 backend/logs/
+backend/uploads/
+backend/src/data/imports/
+backend/src/data/fragdb/
 .DS_Store
 *.log
 .vercel

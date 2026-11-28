@@ -215,12 +215,12 @@ export default function AiDiscoveryPage() {
             </div>
 
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <Link to="/ar/cno" className="ar-btn-primary" style={{ textDecoration: 'none' }}>
+              <Link to="/ar/stock/add" className="ar-btn-primary" style={{ textDecoration: 'none' }}>
                 <FlaskConical size={16} />
-                <span>Launch CNO Studio</span>
+                <span>Add Stock</span>
               </Link>
-              <Link to="/ar/cno-list" className="ar-btn-secondary" style={{ textDecoration: 'none' }}>
-                <span>View Sample Registry</span>
+              <Link to="/ar/stock/view" className="ar-btn-secondary" style={{ textDecoration: 'none' }}>
+                <span>View Stock</span>
               </Link>
             </div>
           </div>

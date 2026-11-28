@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import {
   Sparkles,
   Search,
@@ -13,9 +13,34 @@ import {
   RefreshCw,
   ExternalLink,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Database,
+  Star,
+  Loader2,
+  AlertCircle,
 } from 'lucide-react';
 import { demoProducts } from '../../data/products.js';
 import { globalFragrances } from '../../data/globalFragrances.js';
+import { getPerfumes } from '../../lib/api.js';
+import {
+  extractPerfumeAccords,
+  extractPerfumeNotes,
+  mapPerfumeToInspirationPayload,
+} from '../../utils/fragranceAdoption.js';
+
+function buildPaginationPages(currentPage, totalPages) {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  if (currentPage <= 3) {
+    return [1, 2, 3, 4, '...', totalPages];
+  }
+  if (currentPage >= totalPages - 2) {
+    return [1, '...', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+  }
+  return [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
+}
 
 const QUICK_TOP_PRESETS = [
   'Bergamot',
@@ -66,8 +91,29 @@ export default function IntelligentScentMatcher({
   const [newHeartNote, setNewHeartNote] = useState('');
   const [newBaseNote, setNewBaseNote] = useState('');
 
-  // Active view tab: 'store' (Motiwala Catalog) or 'global' (Internet Benchmark Fragrances)
+  // Active view tab: 'store' | 'global' | 'fragrantica'
   const [activeTab, setActiveTab] = useState('store');
+
+  // Unified search bar state across all three tabs
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Fragrantica MongoDB archive pagination state (server-side, 24 per page)
+  const [fragranticaPage, setFragranticaPage] = useState(1);
+  const [fragranticaPerfumes, setFragranticaPerfumes] = useState([]);
+  const [fragranticaPagination, setFragranticaPagination] = useState({
+    page: 1,
+    limit: 24,
+    total: 74548,
+    totalPages: 3107,
+    hasNextPage: true,
+    hasPrevPage: false,
+  });
+  const [fragranticaLoading, setFragranticaLoading] = useState(false);
+  const [fragranticaError, setFragranticaError] = useState('');
+  const [fragranticaHasLoaded, setFragranticaHasLoaded] = useState(false);
+
+  const fragranticaTimerRef = useRef(null);
+  const fragranticaAbortRef = useRef(null);
 
   // Load from store catalog preset dropdown
   const [selectedCatalogProduct, setSelectedCatalogProduct] = useState('');
@@ -198,6 +244,173 @@ export default function IntelligentScentMatcher({
       .slice(0, 8);
   }, [allUserNotes]);
 
+  // Unified Search across Tab 1 (Motiwala In-Store) and Tab 2 (Global Benchmarks)
+  const displayedStoreMatches = useMemo(() => {
+    const clean = searchQuery.trim().toLowerCase();
+    if (!clean) return storeMatches;
+    const tokens = clean.split(/\s+/).filter(Boolean);
+
+    return demoProducts
+      .map((p) => {
+        const haystack = [p.name, p.type, p.family, ...(p.notes || [])].join(' ').toLowerCase();
+        const hits = tokens.filter((t) => haystack.includes(t)).length;
+        if (hits !== tokens.length) return null;
+        const baseMatch = storeMatches.find((m) => m.product.id === p.id);
+        return {
+          product: p,
+          score: baseMatch ? baseMatch.score : 85,
+          matchedNotes: baseMatch ? baseMatch.matchedNotes : (p.notes || []).slice(0, 4),
+        };
+      })
+      .filter(Boolean);
+  }, [searchQuery, storeMatches]);
+
+  const displayedGlobalMatches = useMemo(() => {
+    const clean = searchQuery.trim().toLowerCase();
+    if (!clean) return globalMatches;
+    const tokens = clean.split(/\s+/).filter(Boolean);
+
+    return globalFragrances
+      .map((gf) => {
+        const haystack = [
+          gf.name,
+          gf.house,
+          gf.vibe,
+          gf.family,
+          ...(gf.topNotes || []),
+          ...(gf.heartNotes || []),
+          ...(gf.baseNotes || []),
+        ]
+          .join(' ')
+          .toLowerCase();
+        const hits = tokens.filter((t) => haystack.includes(t)).length;
+        if (hits !== tokens.length) return null;
+        const baseMatch = globalMatches.find((m) => m.fragrance.id === gf.id);
+        return {
+          fragrance: gf,
+          score: baseMatch ? baseMatch.score : 88,
+          matchedNotes: baseMatch
+            ? baseMatch.matchedNotes
+            : [...(gf.topNotes || []).slice(0, 2), ...(gf.heartNotes || []).slice(0, 2)],
+        };
+      })
+      .filter(Boolean);
+  }, [searchQuery, globalMatches]);
+
+  // Server-side Fragrantica search & pagination loader (with AbortController cancellation)
+  const fetchFragranticaPerfumes = useCallback(async (queryText, targetPage) => {
+    if (fragranticaAbortRef.current) {
+      fragranticaAbortRef.current.abort();
+      fragranticaAbortRef.current = null;
+    }
+    const controller = new AbortController();
+    fragranticaAbortRef.current = controller;
+
+    const trimmed = String(queryText || '').trim();
+    setFragranticaLoading(true);
+    setFragranticaError('');
+
+    try {
+      const res = await getPerfumes(
+        {
+          q: trimmed || undefined,
+          page: targetPage,
+          limit: 24,
+          sort: trimmed ? 'relevance' : 'popular',
+        },
+        { signal: controller.signal }
+      );
+      if (controller.signal.aborted) return;
+
+      if (res && res.success) {
+        const nextPagination = res.pagination || {
+          page: targetPage,
+          limit: 24,
+          total: 0,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPrevPage: targetPage > 1,
+        };
+        setFragranticaPerfumes(res.perfumes || []);
+        setFragranticaPagination(nextPagination);
+        setFragranticaHasLoaded(true);
+      } else {
+        throw new Error(res?.message || 'Unable to load Fragrantica perfumes');
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted) return;
+      console.error('Fragrantica search error:', err);
+      setFragranticaError('Unable to load Fragrantica archive. Please try again.');
+    } finally {
+      if (fragranticaAbortRef.current === controller) {
+        fragranticaAbortRef.current = null;
+        setFragranticaLoading(false);
+      }
+    }
+  }, []);
+
+  // Cleanup active timers & in-flight fetches on unmount
+  useEffect(() => {
+    return () => {
+      if (fragranticaTimerRef.current) clearTimeout(fragranticaTimerRef.current);
+      if (fragranticaAbortRef.current) fragranticaAbortRef.current.abort();
+    };
+  }, []);
+
+  // Trigger immediate server fetch when switching into the Fragrantica tab
+  useEffect(() => {
+    if (activeTab === 'fragrantica') {
+      if (fragranticaTimerRef.current) {
+        clearTimeout(fragranticaTimerRef.current);
+        fragranticaTimerRef.current = null;
+      }
+      fetchFragranticaPerfumes(searchQuery, fragranticaPage);
+    }
+  }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleUnifiedSearchChange = (val) => {
+    setSearchQuery(val);
+    setFragranticaPage(1);
+
+    if (activeTab === 'fragrantica') {
+      if (fragranticaTimerRef.current) clearTimeout(fragranticaTimerRef.current);
+      fragranticaTimerRef.current = setTimeout(() => {
+        fragranticaTimerRef.current = null;
+        fetchFragranticaPerfumes(val, 1);
+      }, 380);
+    }
+  };
+
+  const handleClearUnifiedSearch = () => {
+    setSearchQuery('');
+    setFragranticaPage(1);
+    if (fragranticaTimerRef.current) {
+      clearTimeout(fragranticaTimerRef.current);
+      fragranticaTimerRef.current = null;
+    }
+    if (activeTab === 'fragrantica') {
+      fetchFragranticaPerfumes('', 1);
+    }
+  };
+
+  const handleFragranticaPageChange = (nextPage) => {
+    const totalPages = Math.max(1, fragranticaPagination?.totalPages || 1);
+    const bounded = Math.min(Math.max(1, Number(nextPage) || 1), totalPages);
+    setFragranticaPage(bounded);
+    if (fragranticaTimerRef.current) {
+      clearTimeout(fragranticaTimerRef.current);
+      fragranticaTimerRef.current = null;
+    }
+    fetchFragranticaPerfumes(searchQuery, bounded);
+  };
+
+  const searchPlaceholder =
+    activeTab === 'store'
+      ? 'Search Motiwala fragrances...'
+      : activeTab === 'global'
+        ? 'Search benchmark fragrances...'
+        : 'Search 74,548 perfumes...';
+
   // Dynamic Olfactory Accord Profile Breakdown
   const accordBreakdown = useMemo(() => {
     let fresh = 0, floral = 0, woody = 0, amber = 0, spicy = 0;
@@ -221,7 +434,7 @@ export default function IntelligentScentMatcher({
   }, [allUserNotes]);
 
   return (
-    <div className="ar-matching-panel" style={{ position: 'sticky', top: '84px' }}>
+    <div className="ar-matching-panel">
       {/* Header Banner */}
       <div className="ar-matching-banner">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
@@ -610,28 +823,34 @@ export default function IntelligentScentMatcher({
         </div>
       </div>
 
-      {/* DUAL MATCH RESULTS TABS */}
+      {/* THREE-SOURCE MATCH RESULTS TABS (Motiwala In-Store | Global Benchmarks | Fragrantica) */}
       <div>
         <div
+          role="tablist"
+          aria-label="Fragrance recommendation sources"
           style={{
             display: 'flex',
             borderRadius: 10,
             background: '#f1f5f9',
             padding: 4,
-            marginBottom: 12,
+            marginBottom: 10,
             gap: 4,
+            overflowX: 'auto',
+            WebkitOverflowScrolling: 'touch',
           }}
         >
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'store'}
             onClick={() => setActiveTab('store')}
             style={{
-              flex: 1,
-              padding: '8px 10px',
+              flex: '1 0 auto',
+              padding: '7px 8px',
               borderRadius: 8,
               border: 'none',
               cursor: 'pointer',
-              fontSize: 12.5,
+              fontSize: 11.5,
               fontWeight: activeTab === 'store' ? 700 : 600,
               background: activeTab === 'store' ? '#ffffff' : 'transparent',
               color: activeTab === 'store' ? '#0f172a' : '#64748b',
@@ -639,24 +858,27 @@ export default function IntelligentScentMatcher({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6,
+              gap: 5,
+              whiteSpace: 'nowrap',
               transition: 'all 0.15s ease',
             }}
           >
-            <Store size={15} style={{ color: activeTab === 'store' ? 'var(--ar-green)' : 'inherit' }} />
-            <span>Motiwala In-Store ({storeMatches.length})</span>
+            <Store size={14} style={{ color: activeTab === 'store' ? 'var(--ar-green)' : 'inherit' }} />
+            <span>Motiwala In-Store ({displayedStoreMatches.length})</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'global'}
             onClick={() => setActiveTab('global')}
             style={{
-              flex: 1,
-              padding: '8px 10px',
+              flex: '1 0 auto',
+              padding: '7px 8px',
               borderRadius: 8,
               border: 'none',
               cursor: 'pointer',
-              fontSize: 12.5,
+              fontSize: 11.5,
               fontWeight: activeTab === 'global' ? 700 : 600,
               background: activeTab === 'global' ? '#ffffff' : 'transparent',
               color: activeTab === 'global' ? '#0f172a' : '#64748b',
@@ -664,25 +886,124 @@ export default function IntelligentScentMatcher({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 6,
+              gap: 5,
+              whiteSpace: 'nowrap',
               transition: 'all 0.15s ease',
             }}
           >
-            <Globe size={15} style={{ color: activeTab === 'global' ? '#0284c7' : 'inherit' }} />
-            <span>Global Benchmarks ({globalMatches.length})</span>
+            <Globe size={14} style={{ color: activeTab === 'global' ? '#0284c7' : 'inherit' }} />
+            <span>Global Benchmarks ({displayedGlobalMatches.length})</span>
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'fragrantica'}
+            onClick={() => setActiveTab('fragrantica')}
+            style={{
+              flex: '1 0 auto',
+              padding: '7px 8px',
+              borderRadius: 8,
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: 11.5,
+              fontWeight: activeTab === 'fragrantica' ? 700 : 600,
+              background: activeTab === 'fragrantica' ? '#ffffff' : 'transparent',
+              color: activeTab === 'fragrantica' ? '#0f172a' : '#64748b',
+              boxShadow: activeTab === 'fragrantica' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 5,
+              whiteSpace: 'nowrap',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <Database size={14} style={{ color: activeTab === 'fragrantica' ? 'var(--ar-green)' : 'inherit' }} />
+            <span>
+              Fragrantica (
+              {fragranticaHasLoaded && !searchQuery.trim()
+                ? (fragranticaPagination.total || 74548).toLocaleString()
+                : fragranticaHasLoaded
+                  ? (fragranticaPagination.total || 0).toLocaleString()
+                  : '74,548'}
+              )
+            </span>
+          </button>
+        </div>
+
+        {/* UNIFIED PERSISTENT SEARCH BAR ACROSS ALL THREE TABS */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            background: '#ffffff',
+            border: '1px solid #cbd5e1',
+            borderRadius: 9,
+            padding: '0 10px',
+            marginBottom: 12,
+            width: '100%',
+            boxSizing: 'border-box',
+          }}
+        >
+          <Search size={15} style={{ color: '#64748b', flexShrink: 0 }} />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => handleUnifiedSearchChange(e.target.value)}
+            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              border: 'none',
+              outline: 'none',
+              padding: '8px 2px',
+              fontSize: 12.5,
+              color: '#0f172a',
+              background: 'transparent',
+            }}
+          />
+          {Boolean(searchQuery) && (
+            <button
+              type="button"
+              onClick={handleClearUnifiedSearch}
+              aria-label="Clear search"
+              title="Clear search"
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: '50%',
+                border: 'none',
+                background: '#f1f5f9',
+                color: '#475569',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              <X size={13} />
+            </button>
+          )}
         </div>
 
         {/* TAB 1: IN-STORE MOTIWALA MATCHES */}
         {activeTab === 'store' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 380, overflowY: 'auto' }}>
-            {storeMatches.length === 0 ? (
-              <div style={{ padding: '30px 15px', textAlign: 'center', color: '#64748b', fontSize: 13 }}>
-                <p style={{ margin: 0 }}>No direct store matches for this pyramid combination.</p>
-                <small>Try selecting notes like Oud, Rose, Amber, Bergamot, or Musk.</small>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {displayedStoreMatches.length === 0 ? (
+              <div style={{ padding: '26px 15px', textAlign: 'center', color: '#64748b', fontSize: 13, background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: 10 }}>
+                <p style={{ margin: '0 0 4px', fontWeight: 700, color: '#334155' }}>No fragrances found</p>
+                <small>
+                  {searchQuery.trim()
+                    ? 'Try another perfume name, brand, note or accord.'
+                    : 'Try selecting notes like Oud, Rose, Amber, Bergamot, or Musk.'}
+                </small>
               </div>
             ) : (
-              storeMatches.map(({ product, score, matchedNotes }) => (
+              displayedStoreMatches.map(({ product, score, matchedNotes }) => (
                 <div
                   key={product.id}
                   style={{
@@ -694,11 +1015,12 @@ export default function IntelligentScentMatcher({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 12,
+                    flexWrap: 'wrap',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
                     transition: 'transform 0.15s ease, border-color 0.15s ease',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 200px', minWidth: 0 }}>
                     <img
                       src={product.image}
                       alt={product.name}
@@ -753,7 +1075,14 @@ export default function IntelligentScentMatcher({
                     }}
                     onClick={() => {
                       if (onApplyUsedInProduct) {
-                        onApplyUsedInProduct(`${product.name} (${product.type})`);
+                        onApplyUsedInProduct({
+                          name: `${product.name} (${product.type})`,
+                          productName: product.name,
+                          type: product.type,
+                          family: product.family,
+                          notes: product.notes || [],
+                          price: product.price,
+                        });
                         triggerFeedback(`Applied "${product.name}" to form!`);
                       }
                     }}
@@ -770,14 +1099,18 @@ export default function IntelligentScentMatcher({
 
         {/* TAB 2: GLOBAL INTERNET BENCHMARK EQUIVALENTS */}
         {activeTab === 'global' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 380, overflowY: 'auto' }}>
-            {globalMatches.length === 0 ? (
-              <div style={{ padding: '30px 15px', textAlign: 'center', color: '#64748b', fontSize: 13 }}>
-                <p style={{ margin: 0 }}>No benchmark equivalents found.</p>
-                <small>Try selecting notes like Bergamot, Pineapple, Rose, Saffron, or Oud.</small>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {displayedGlobalMatches.length === 0 ? (
+              <div style={{ padding: '26px 15px', textAlign: 'center', color: '#64748b', fontSize: 13, background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: 10 }}>
+                <p style={{ margin: '0 0 4px', fontWeight: 700, color: '#334155' }}>No fragrances found</p>
+                <small>
+                  {searchQuery.trim()
+                    ? 'Try another perfume name, brand, note or accord.'
+                    : 'Try selecting notes like Bergamot, Pineapple, Rose, Saffron, or Oud.'}
+                </small>
               </div>
             ) : (
-              globalMatches.map(({ fragrance, score, matchedNotes }) => (
+              displayedGlobalMatches.map(({ fragrance, score, matchedNotes }) => (
                 <div
                   key={fragrance.id}
                   style={{
@@ -789,10 +1122,11 @@ export default function IntelligentScentMatcher({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 12,
+                    flexWrap: 'wrap',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
                   }}
                 >
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ flex: '1 1 200px', minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                       <strong style={{ fontSize: 14, color: '#0f172a' }}>{fragrance.name}</strong>
                       <small style={{ color: '#64748b', fontSize: 12 }}>({fragrance.house})</small>
@@ -831,17 +1165,371 @@ export default function IntelligentScentMatcher({
                     }}
                     onClick={() => {
                       if (onAdoptInspiration) {
-                        onAdoptInspiration(`${fragrance.name} (${fragrance.house})`);
-                        triggerFeedback(`Adopted "${fragrance.name}" as Inspiration!`);
+                        const inspirationPayload = {
+                          name: `${fragrance.name} (${fragrance.house})`,
+                          rawName: fragrance.name,
+                          house: fragrance.house,
+                          topNotes: fragrance.topNotes || [],
+                          heartNotes: fragrance.heartNotes || [],
+                          baseNotes: fragrance.baseNotes || [],
+                          accords: fragrance.family ? fragrance.family.split(/[\s•·+&,]+/).map(s => s.trim()).filter(Boolean) : [],
+                          family: fragrance.family || 'French',
+                          gender: fragrance.gender || 'Unisex',
+                        };
+                        onAdoptInspiration(inspirationPayload);
+                        triggerFeedback(`Adopted "${fragrance.name}" with Pyramid & Accords!`);
                       }
                     }}
-                    title="Insert this perfume as the Inspiration on the left form"
+                    title="Insert this perfume and its full Olfactory Pyramid into the form"
                   >
                     <Sparkles size={12} />
                     <span>Adopt Inspiration</span>
                   </button>
                 </div>
               ))
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: FRAGRANTICA ARCHIVE (74,548 PERFUMES IN MONGODB) */}
+        {activeTab === 'fragrantica' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {fragranticaLoading ? (
+              <div
+                style={{
+                  padding: '28px 15px',
+                  textAlign: 'center',
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: 10,
+                  color: '#475569',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                  fontSize: 13,
+                  fontWeight: 600,
+                }}
+              >
+                <Loader2 size={16} className="ar-spin" style={{ color: 'var(--ar-green)' }} />
+                <span>Searching 74,548 fragrances...</span>
+              </div>
+            ) : fragranticaError ? (
+              <div
+                style={{
+                  background: '#fef2f2',
+                  border: '1px solid #fecaca',
+                  borderRadius: 10,
+                  padding: '12px 14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#991b1b', fontSize: 12.5, fontWeight: 600 }}>
+                  <AlertCircle size={15} />
+                  <span>{fragranticaError}</span>
+                </div>
+                <button
+                  type="button"
+                  className="ar-btn-secondary"
+                  onClick={() => fetchFragranticaPerfumes(searchQuery, fragranticaPage)}
+                  style={{ padding: '4px 10px', fontSize: 12, fontWeight: 700, borderColor: '#fca5a5', color: '#991b1b', background: '#ffffff' }}
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : fragranticaPerfumes.length === 0 ? (
+              <div
+                style={{
+                  padding: '28px 15px',
+                  textAlign: 'center',
+                  color: '#64748b',
+                  fontSize: 13,
+                  background: '#f8fafc',
+                  border: '1px dashed #cbd5e1',
+                  borderRadius: 10,
+                }}
+              >
+                <p style={{ margin: '0 0 4px', fontWeight: 700, color: '#334155' }}>No fragrances found</p>
+                <small>Try another perfume name, brand, note or accord.</small>
+              </div>
+            ) : (
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 6,
+                    fontSize: 12,
+                    color: '#64748b',
+                  }}
+                >
+                  <span>
+                    Showing <strong style={{ color: '#0f172a' }}>{fragranticaPerfumes.length}</strong> of{' '}
+                    <strong style={{ color: '#0f172a' }}>
+                      {(fragranticaPagination.total || 0).toLocaleString()}
+                    </strong>{' '}
+                    perfumes
+                  </span>
+                  {fragranticaPagination.totalPages > 1 && (
+                    <span style={{ fontSize: 11.5 }}>
+                      Page {fragranticaPagination.page} of {fragranticaPagination.totalPages.toLocaleString()}
+                    </span>
+                  )}
+                </div>
+
+                {fragranticaPerfumes.map((perfume) => {
+                  const pId = perfume._id?.toString?.() || perfume._id || perfume.id || perfume.slug;
+                  const accordsList = extractPerfumeAccords(perfume);
+                  const { topNotes: pTop, heartNotes: pHeart, baseNotes: pBase } = extractPerfumeNotes(perfume);
+                  const fragranticaUrl = perfume.urls?.fragrantica || null;
+
+                  return (
+                    <div
+                      key={pId}
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid var(--ar-border)',
+                        borderRadius: 10,
+                        padding: '12px 14px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 8,
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+                        minWidth: 0,
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+                        <div style={{ flex: '1 1 200px', minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <strong style={{ fontSize: 14, color: '#0f172a', wordBreak: 'break-word' }}>
+                              {perfume.name}
+                            </strong>
+                            {perfume.fragranticaId && (
+                              <span
+                                style={{
+                                  fontSize: 10,
+                                  fontWeight: 700,
+                                  padding: '1px 6px',
+                                  borderRadius: 999,
+                                  background: '#f1f5f9',
+                                  color: '#475569',
+                                  border: '1px solid #e2e8f0',
+                                }}
+                              >
+                                #{perfume.fragranticaId}
+                              </span>
+                            )}
+                            {perfume.rating?.value ? (
+                              <span
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 3,
+                                  fontSize: 10.5,
+                                  fontWeight: 700,
+                                  padding: '1px 7px',
+                                  borderRadius: 999,
+                                  background: '#fffbeb',
+                                  color: '#b45309',
+                                  border: '1px solid #fde68a',
+                                }}
+                              >
+                                <Star size={10} fill="#d97706" color="#d97706" />
+                                <span>{perfume.rating.value}</span>
+                              </span>
+                            ) : null}
+                          </div>
+
+                          <div style={{ fontSize: 12, color: '#64748b', marginTop: 2, display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                            <span>{perfume.brand}</span>
+                            {perfume.year && <span>· {perfume.year}</span>}
+                            {perfume.gender && <span>· {perfume.gender}</span>}
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', flexShrink: 0 }}>
+                          {fragranticaUrl && (
+                            <a
+                              href={fragranticaUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ar-btn-secondary"
+                              style={{
+                                padding: '5px 9px',
+                                fontSize: 11,
+                                fontWeight: 700,
+                                color: '#b45309',
+                                borderColor: '#fde68a',
+                                background: '#fffbeb',
+                                textDecoration: 'none',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                              }}
+                            >
+                              <span>View on Fragrantica</span>
+                              <ExternalLink size={11} />
+                            </a>
+                          )}
+
+                          <button
+                            type="button"
+                            className="ar-btn-primary"
+                            style={{
+                              padding: '6px 12px',
+                              fontSize: 11.5,
+                              fontWeight: 700,
+                            }}
+                            onClick={() => {
+                              if (onAdoptInspiration) {
+                                onAdoptInspiration(mapPerfumeToInspirationPayload(perfume));
+                                triggerFeedback(`Adopted "${perfume.name}" with Pyramid & Accords!`);
+                              }
+                            }}
+                            title="Adopt top, heart, base notes & accords into the formulation form"
+                          >
+                            <Sparkles size={12} />
+                            <span>Adopt Inspiration</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {accordsList.length > 0 && (
+                        <div style={{ fontSize: 11.5, color: '#475569', display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                          <strong style={{ color: '#7c3aed', fontSize: 11 }}>Accords:</strong>
+                          <span>
+                            {accordsList.slice(0, 5).join(' · ')}
+                            {accordsList.length > 5 ? ` (+${accordsList.length - 5})` : ''}
+                          </span>
+                        </div>
+                      )}
+
+                      {(pTop.length > 0 || pHeart.length > 0 || pBase.length > 0) && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11, color: '#475569' }}>
+                          {pTop.length > 0 && (
+                            <div>
+                              <strong style={{ color: '#d97706' }}>Top:</strong>{' '}
+                              {pTop.slice(0, 5).join(' · ')}
+                              {pTop.length > 5 ? ` (+${pTop.length - 5})` : ''}
+                            </div>
+                          )}
+                          {pHeart.length > 0 && (
+                            <div>
+                              <strong style={{ color: '#db2777' }}>Heart:</strong>{' '}
+                              {pHeart.slice(0, 5).join(' · ')}
+                              {pHeart.length > 5 ? ` (+${pHeart.length - 5})` : ''}
+                            </div>
+                          )}
+                          {pBase.length > 0 && (
+                            <div>
+                              <strong style={{ color: '#15803d' }}>Base:</strong>{' '}
+                              {pBase.slice(0, 5).join(' · ')}
+                              {pBase.length > 5 ? ` (+${pBase.length - 5})` : ''}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {fragranticaPagination.totalPages > 1 && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: 8,
+                      paddingTop: 8,
+                      borderTop: '1px solid #e2e8f0',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      className="ar-btn-secondary"
+                      disabled={!fragranticaPagination.hasPrevPage || fragranticaPage <= 1}
+                      onClick={() => handleFragranticaPageChange(fragranticaPage - 1)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        padding: '5px 10px',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        opacity: !fragranticaPagination.hasPrevPage || fragranticaPage <= 1 ? 0.5 : 1,
+                      }}
+                    >
+                      <ChevronLeft size={14} />
+                      <span>Previous</span>
+                    </button>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
+                      {buildPaginationPages(
+                        fragranticaPagination.page || 1,
+                        fragranticaPagination.totalPages || 1
+                      ).map((pNum, pIdx) =>
+                        pNum === '...' ? (
+                          <span key={`el-${pIdx}`} style={{ padding: '0 4px', fontSize: 12, color: '#94a3b8' }}>
+                            ...
+                          </span>
+                        ) : (
+                          <button
+                            key={pNum}
+                            type="button"
+                            onClick={() => handleFragranticaPageChange(pNum)}
+                            style={{
+                              minWidth: 28,
+                              height: 28,
+                              padding: '0 7px',
+                              borderRadius: 6,
+                              fontSize: 12,
+                              fontWeight: pNum === fragranticaPagination.page ? 700 : 600,
+                              border:
+                                pNum === fragranticaPagination.page
+                                  ? '1px solid var(--ar-green, #99C229)'
+                                  : '1px solid #cbd5e1',
+                              background:
+                                pNum === fragranticaPagination.page
+                                  ? 'var(--ar-green, #99C229)'
+                                  : '#ffffff',
+                              color: pNum === fragranticaPagination.page ? '#ffffff' : '#334155',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {pNum}
+                          </button>
+                        )
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      className="ar-btn-secondary"
+                      disabled={!fragranticaPagination.hasNextPage}
+                      onClick={() => handleFragranticaPageChange(fragranticaPage + 1)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        padding: '5px 10px',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        opacity: !fragranticaPagination.hasNextPage ? 0.5 : 1,
+                      }}
+                    >
+                      <span>Next</span>
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}

@@ -32,6 +32,14 @@ const originalProducts = [
     id: 'oud-royale',
     slug: 'oud-royale',
     name: 'Oud Royale',
+    supplierName: 'Givaudan Fine Fragrances',
+    supplierCode: 'GIV-OUD-901',
+    inspiration: 'Tom Ford Oud Wood',
+    pieces: 24,
+    zone: 'Prestige Oud Showcase',
+    rackNo: 'Rack 01',
+    shelfNo: 'Shelf 01',
+    boxNo: 'Box 01',
     type: 'Attar',
     price: 1499,
     size: '12 ml',
@@ -50,6 +58,14 @@ const originalProducts = [
     id: 'rose-musk',
     slug: 'rose-musk-elixir',
     name: 'Rose Musk Elixir',
+    supplierName: 'Firmenich SA',
+    supplierCode: 'FIR-RSM-202',
+    inspiration: 'Taif Rose Accord',
+    pieces: 18,
+    zone: 'Attar Crystal Cabinet',
+    rackNo: 'Rack 02',
+    shelfNo: 'Shelf 03',
+    boxNo: 'Box 14',
     type: 'Attar',
     price: 1099,
     size: '12 ml',
@@ -68,6 +84,14 @@ const originalProducts = [
     id: 'amber-noir',
     slug: 'amber-noir',
     name: 'Amber Noir',
+    supplierName: 'Givaudan Fine Fragrances',
+    supplierCode: 'BDC-9042-V1',
+    inspiration: 'Bleu de Chanel',
+    pieces: 12,
+    zone: 'Main Showroom Counter',
+    rackNo: 'Rack 02',
+    shelfNo: 'Shelf 03',
+    boxNo: 'Box 14',
     type: 'Perfume',
     price: 2299,
     size: '50 ml',
@@ -86,6 +110,14 @@ const originalProducts = [
     id: 'musk-safa',
     slug: 'musk-safa',
     name: 'Musk Safa',
+    supplierName: 'Mane Specialty',
+    supplierCode: 'MAN-MSK-05',
+    inspiration: '',
+    pieces: 30,
+    zone: 'Fragrance Wall Rack A',
+    rackNo: 'Rack 03',
+    shelfNo: 'Shelf 02',
+    boxNo: 'Tray 02',
     type: 'Attar',
     price: 899,
     size: '10 ml',
@@ -104,6 +136,14 @@ const originalProducts = [
     id: 'citrus-cedar',
     slug: 'citrus-cedar',
     name: 'Citrus Cedar',
+    supplierName: 'IFF (International Flavors)',
+    supplierCode: 'IFF-AVN-88',
+    inspiration: 'Creed Aventus',
+    pieces: 15,
+    zone: 'Main Showroom Counter',
+    rackNo: 'Rack 01',
+    shelfNo: 'Shelf 02',
+    boxNo: 'Box 08',
     type: 'Perfume',
     price: 1799,
     size: '50 ml',
@@ -122,6 +162,14 @@ const originalProducts = [
     id: 'vanilla-oud',
     slug: 'vanilla-oud-reserve',
     name: 'Vanilla Oud Reserve',
+    supplierName: 'Firmenich SA',
+    supplierCode: 'FIR-BR540-X',
+    inspiration: 'Baccarat Rouge 540',
+    pieces: 16,
+    zone: 'Prestige Oud Showcase',
+    rackNo: 'Rack 01',
+    shelfNo: 'Shelf 02',
+    boxNo: 'Box 04',
     type: 'Perfume',
     price: 2499,
     size: '50 ml',
@@ -157,6 +205,41 @@ const families = [
 
 const editions = ['Signature', 'Noir', 'Elixir', 'Reserve', 'Velvet', 'Soleil', 'Imperial', 'Safa', 'Dusk', 'Essence'];
 
+export const SUPPLIERS_LIST = [
+  'Givaudan Fine Fragrances',
+  'Firmenich SA',
+  'IFF (International Flavors)',
+  'Mane Specialty',
+  'Symrise AG',
+  'SFA Fragrance Labs (Grasse)',
+  'Eurofragrance',
+  'Swiss Arabian Distillers',
+];
+
+export const INSPIRATION_BENCHMARKS = [
+  'Bleu de Chanel',
+  'Baccarat Rouge 540',
+  'Tom Ford Oud Wood',
+  'Creed Aventus',
+  'Sauvage Dior',
+  'Tuscan Leather',
+  "Kilian Angels' Share",
+  'Santal 33',
+  'Ombre Nomade',
+  '', // original bespoke formulation
+  '', // artisanal signature
+];
+
+export const SHOP_FLOOR_ZONES = [
+  'Main Showroom Counter',
+  'Prestige Oud Showcase',
+  'Attar Crystal Cabinet',
+  'Fragrance Wall Rack A',
+  'Fragrance Wall Rack B',
+  'Haute Distillation Reserve',
+  'Back Storage Vault',
+];
+
 export const expandedDemoProducts = families.flatMap(([name, family, notes, mood], familyIndex) =>
   editions.flatMap((edition, editionIndex) =>
     ['Attar', 'Perfume'].map((type, typeIndex) => {
@@ -175,11 +258,30 @@ export const expandedDemoProducts = families.flatMap(([name, family, notes, mood
           ? ATTAR_IMAGES[(familyIndex * 3 + editionIndex) % ATTAR_IMAGES.length]
           : PERFUME_IMAGES[(familyIndex * 3 + editionIndex + 1) % PERFUME_IMAGES.length];
 
+      const supplierName = SUPPLIERS_LIST[(familyIndex * 2 + editionIndex) % SUPPLIERS_LIST.length];
+      const inspiration = INSPIRATION_BENCHMARKS[(familyIndex * 3 + editionIndex + typeIndex) % INSPIRATION_BENCHMARKS.length];
+      const pieces = 8 + ((familyIndex * 7 + editionIndex * 4 + typeIndex * 3) % 45);
+      const zone = SHOP_FLOOR_ZONES[(familyIndex + editionIndex) % SHOP_FLOOR_ZONES.length];
+      const rackNo = `Rack 0${((familyIndex + editionIndex) % 4) + 1}`;
+      const shelfNo = `Shelf 0${(editionIndex % 4) + 1}`;
+      const boxNo = `Box ${String(((familyIndex * 3 + editionIndex * 2 + typeIndex) % 25) + 1).padStart(2, '0')}`;
+      const supplierCode = `${supplierName.slice(0, 3).toUpperCase()}-${name.slice(0, 3).toUpperCase()}-${100 + familyIndex * 10 + editionIndex}`;
+
       return {
         id,
         slug: id,
         name: name + ' ' + edition,
         type,
+        supplierName,
+        supplierCode,
+        inspiration,
+        pieces,
+        stock: pieces,
+        zone,
+        rackNo,
+        shelfNo,
+        boxNo,
+        shopLocation: `${zone} · ${rackNo} · ${shelfNo} · ${boxNo}`,
         price: type === 'Attar' ? 699 + (familyIndex % 6) * 140 + editionIndex * 45 : 1299 + (familyIndex % 6) * 190 + editionIndex * 75,
         size: type === 'Attar' ? '12 ml' : '50 ml',
         rating: 4.7 + ((familyIndex + editionIndex) % 4) * 0.1,
@@ -208,6 +310,8 @@ export const expandedDemoProducts = families.flatMap(([name, family, notes, mood
 export const demoProducts = [
   ...originalProducts.map((p) => ({
     ...p,
+    shopLocation: p.shopLocation || `${p.zone} · ${p.rackNo} · ${p.shelfNo} · ${p.boxNo}`,
+    stock: p.pieces || 20,
     isDemo: true,
     imageIsIllustrative: false
   })),

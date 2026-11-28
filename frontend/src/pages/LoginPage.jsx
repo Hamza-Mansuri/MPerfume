@@ -1,19 +1,45 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Sparkles, ArrowRight, Lock, Mail, User, FlaskConical } from 'lucide-react';
+import { ShieldCheck, Sparkles, ArrowRight, Lock, Mail, User, FlaskConical, CheckCircle2, AlertCircle, LogOut } from 'lucide-react';
 import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
+import {
+  loginAuthUser,
+  registerAuthUser,
+  getStoredAuthSession,
+  clearStoredAuthSession,
+} from '../lib/api.js';
 
 export default function LoginPage() {
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [session, setSession] = useState(() => getStoredAuthSession());
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Concept login demo notification
-    alert(`${mode === 'login' ? 'Signed in as' : 'Account created for'} ${email || 'Client'}`);
+    setErrorMsg('');
+    setSubmitting(true);
+    try {
+      const data =
+        mode === 'login'
+          ? await loginAuthUser({ email: email.trim(), password })
+          : await registerAuthUser({ name: fullName.trim(), email: email.trim(), password });
+      setSession({ token: data.accessToken, user: data.user });
+    } catch (err) {
+      setErrorMsg(err.message || 'Authentication failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleSignOut = () => {
+    clearStoredAuthSession();
+    setSession({ token: '', user: null });
+    setPassword('');
   };
 
   return (
@@ -87,7 +113,42 @@ export default function LoginPage() {
             </p>
           </div>
 
+          {session?.user && session?.token ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px', background: '#faf7f2', border: '1px solid #eadfd1', borderRadius: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#166534', fontWeight: 700, fontSize: '14px' }}>
+                <CheckCircle2 size={18} />
+                <span>Signed in as {session.user.name} ({session.user.role})</span>
+              </div>
+              <div style={{ fontSize: '12.5px', color: '#6e6255' }}>{session.user.email}</div>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '4px' }}>
+                {session.user.role === 'admin' && (
+                  <Link
+                    to="/admin/perfumes/images"
+                    className="primary-btn"
+                    style={{ textDecoration: 'none', padding: '8px 14px', fontSize: '13px' }}
+                  >
+                    <ShieldCheck size={14} />
+                    <span>Open Image Curation</span>
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #ddd2c4', background: '#fff', color: '#475569', fontWeight: 600, fontSize: '12.5px', cursor: 'pointer' }}
+                >
+                  <LogOut size={13} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            {errorMsg && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px', borderRadius: '10px', background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontSize: '12.5px', fontWeight: 600 }}>
+                <AlertCircle size={15} />
+                <span>{errorMsg}</span>
+              </div>
+            )}
             {mode === 'register' && (
               <div>
                 <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#6e6255', marginBottom: '6px' }}>
@@ -170,6 +231,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
+              disabled={submitting}
               style={{
                 marginTop: '10px',
                 padding: '14px',
@@ -179,7 +241,7 @@ export default function LoginPage() {
                 color: '#fffef9',
                 fontWeight: 700,
                 fontSize: '14px',
-                cursor: 'pointer',
+                cursor: submitting ? 'not-allowed' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -188,7 +250,7 @@ export default function LoginPage() {
                 transition: 'all 0.18s ease',
               }}
             >
-              <span>{mode === 'login' ? 'Enter Sanctuary' : 'Create Exclusive Account'}</span>
+              <span>{submitting ? 'Authenticating...' : mode === 'login' ? 'Enter Sanctuary' : 'Create Exclusive Account'}</span>
               <ArrowRight size={16} />
             </button>
 
@@ -211,6 +273,7 @@ export default function LoginPage() {
                 : 'Already an exclusive member? Sign in here'}
             </button>
           </form>
+          )}
 
           {/* AR Portal Link */}
           <div
@@ -228,7 +291,7 @@ export default function LoginPage() {
               <span style={{ fontSize: '12px', color: '#6e6255', fontWeight: 600 }}>Chief Nose Officer & Admin?</span>
             </div>
             <Link
-              to="/ar/cno"
+              to="/ar/stock/add"
               style={{
                 fontSize: '12px',
                 fontWeight: 700,

@@ -1,0 +1,1633 @@
+/* ==========================================================================
+   Motiwala Perfumes · World Perfume Archive & Encyclopedia Styles
+   ========================================================================== */
+
+.perfumes-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fbf8f3;
+  color: #1f1913;
+}
+
+/* ==========================================================================
+   Editorial Hero Section
+   ========================================================================== */
+.perfumes-hero {
+  padding: 44px 0 32px;
+  border-bottom: 1px solid #ede3d4;
+  background: linear-gradient(180deg, #fffdfb 0%, #f7f2ea 100%);
+}
+
+.perfumes-hero-content {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.perfumes-hero-text {
+  max-width: 700px;
+}
+
+.perfumes-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(196, 166, 115, 0.12);
+  border: 1px solid rgba(196, 166, 115, 0.35);
+  color: #8c6e3b;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.perfumes-hero h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(32px, 3.8vw, 44px);
+  line-height: 1.15;
+  color: #19140e;
+  margin: 0 0 10px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.perfumes-hero h1 em {
+  color: #a47e43;
+  font-style: italic;
+}
+
+.perfumes-hero p {
+  color: #635748;
+  font-size: 14.5px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.perfumes-hero-stats {
+  display: flex;
+  align-items: center;
+}
+
+.perfumes-count-pill {
+  background: #ffffff;
+  border: 1px solid #e2d5c3;
+  border-radius: 18px;
+  padding: 12px 22px;
+  box-shadow: 0 4px 18px rgba(45, 30, 15, 0.03);
+  text-align: right;
+}
+
+.perfumes-count-pill strong {
+  display: block;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 26px;
+  color: #19140e;
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.perfumes-count-pill span {
+  font-size: 11px;
+  color: #8a7966;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Filter Bar Architecture
+   ========================================================================== */
+.perfumes-filter-bar {
+  background: #ffffff;
+  border: 1px solid #e7dcce;
+  border-radius: 18px;
+  box-shadow: 0 4px 20px rgba(45, 30, 15, 0.025);
+  padding: 18px 20px;
+  margin: 24px 0 20px;
+}
+
+.perfumes-search-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.perfumes-search-input-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.perfumes-search-icon {
+  position: absolute;
+  left: 14px;
+  color: #9c8e7e;
+  pointer-events: none;
+}
+
+.perfumes-search-input {
+  width: 100%;
+  padding: 12px 38px 12px 42px;
+  border-radius: 11px;
+  border: 1px solid #dcd1c2;
+  background: #fdfbf7;
+  font-size: 13.5px;
+  color: #1a140e;
+  transition: all 0.2s ease;
+}
+
+.perfumes-search-input:focus {
+  outline: none;
+  border-color: #a47e43;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(164, 126, 67, 0.12);
+}
+
+.perfumes-clear-search-btn {
+  position: absolute;
+  right: 11px;
+  background: none;
+  border: none;
+  color: #a29381;
+  cursor: pointer;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: all 0.15s ease;
+}
+
+.perfumes-clear-search-btn:hover {
+  color: #211a12;
+  background: #eee3d3;
+}
+
+/* Mobile Filter Toggle */
+.perfumes-mobile-filter-toggle {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  border: 1px solid #dcd1c2;
+  background: #fdfbf7;
+  color: #2b2218;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.perfumes-mobile-filter-toggle:hover {
+  background: #f4ecdf;
+  border-color: #a47e43;
+}
+
+.perfumes-mobile-active-badge {
+  background: #a47e43;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+/* Filter Controls Grid */
+.perfumes-filters-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.perfumes-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.perfumes-filter-field label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7b6c59;
+}
+
+.perfumes-filter-select {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid #dcd1c2;
+  background: #ffffff;
+  font-size: 12.5px;
+  color: #241c14;
+  outline: none;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.perfumes-filter-select:focus {
+  border-color: #a47e43;
+}
+
+/* Active Filter Chips & Photos Only Toggle */
+.perfumes-active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1e9dd;
+}
+
+.perfumes-photo-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #493d30;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fbf7f0;
+  border: 1px solid #e2d6c4;
+  transition: background 0.15s ease;
+}
+
+.perfumes-photo-toggle-label:hover {
+  background: #f5ede0;
+}
+
+.perfumes-photo-toggle-input {
+  accent-color: #a47e43;
+  cursor: pointer;
+}
+
+.perfumes-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f4ecdf;
+  border: 1px solid #ded0be;
+  color: #523f26;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.perfumes-chip button {
+  background: none;
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #8c7353;
+  cursor: pointer;
+}
+
+.perfumes-chip button:hover {
+  color: #b03232;
+}
+
+.perfumes-reset-all-btn {
+  background: none;
+  border: 1px dashed #bba891;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #73614c;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.perfumes-reset-all-btn:hover {
+  background: #ebdcc8;
+  color: #1a140e;
+  border-style: solid;
+}
+
+/* Results Toolbar */
+.perfumes-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  font-size: 13px;
+  color: #6a5e50;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.perfumes-toolbar strong {
+  color: #19140e;
+  font-weight: 700;
+}
+
+.perfumes-per-page-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.perfumes-per-page-select label {
+  font-size: 12px;
+  color: #7b6d5c;
+}
+
+.perfumes-per-page-select select {
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid #d5c8b5;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e1b18;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Perfume Card Grid & Premium Card Design
+   ========================================================================== */
+.perfumes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.perfume-card {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #ebdcd0;
+  box-shadow: 0 2px 10px rgba(35, 20, 10, 0.02);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.perfume-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(35, 20, 10, 0.06);
+  border-color: #d5c3aa;
+}
+
+/* Image Stage */
+.perfume-card-image-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 270px;
+  background: radial-gradient(ellipse at center, #ffffff 15%, #f6f1e8 100%);
+  border-bottom: 1px solid #f2eae0;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.perfume-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 22px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.perfume-card:hover .perfume-card-img {
+  transform: scale(1.04);
+}
+
+/* Placeholder Flacon Graphic when no image available */
+.perfume-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #ffffff 20%, #f3ebdf 100%);
+  padding: 24px;
+  text-align: center;
+}
+
+.perfume-flacon-svg {
+  width: 68px;
+  height: 96px;
+  color: #c4a673;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 3px 10px rgba(160, 126, 73, 0.12));
+}
+
+.perfume-placeholder-brand {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #8c765c;
+  font-weight: 700;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.perfume-placeholder-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14.5px;
+  color: #2b2218;
+  font-weight: 600;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Card Badges Row */
+.perfume-card-badges-row {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.perfume-card-badge {
+  pointer-events: auto;
+}
+
+.perfume-card-gender-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(215, 200, 178, 0.7);
+  color: #433524;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.perfume-card-year-badge {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(26, 20, 14, 0.75);
+  color: #fbf5ed;
+  backdrop-filter: blur(6px);
+}
+
+/* Card Body */
+.perfume-card-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.perfume-card-brand-eyebrow {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: #9c7b4e;
+  margin: 0 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.perfume-card-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.3;
+  color: #19140e;
+  margin: 0 0 8px;
+  font-weight: 600;
+  min-height: 46px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.perfume-card-title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.perfume-card-title a:hover {
+  color: #a47e43;
+}
+
+/* Rating Row */
+.perfume-card-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 11.5px;
+}
+
+.perfume-rating-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: #8c6928;
+  background: #fbf5eb;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid #ebd9b5;
+}
+
+.perfume-rating-count {
+  color: #887a6b;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.perfume-rating-unrated {
+  font-size: 11px;
+  color: #9c8e7e;
+  font-style: italic;
+}
+
+/* Accords Preview */
+.perfume-card-accords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.perfume-accord-pill {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #f5eedf;
+  color: #5a4223;
+  border: 1px solid #e7dcce;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+/* Notes Preview */
+.perfume-card-notes-preview {
+  font-size: 11px;
+  color: #73675a;
+  line-height: 1.4;
+  margin-bottom: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.perfume-card-notes-label {
+  font-weight: 600;
+  color: #43372b;
+}
+
+/* Card Footer */
+.perfume-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid #f3ece2;
+  margin-top: auto;
+}
+
+.perfume-card-category {
+  font-size: 10.5px;
+  color: #948574;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
+
+.perfume-card-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #19140e;
+  text-decoration: none;
+  transition: color 0.15s ease, gap 0.15s ease;
+}
+
+.perfume-card:hover .perfume-card-view-btn {
+  color: #a47e43;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Pagination Bar
+   ========================================================================== */
+.perfumes-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 30px auto 60px;
+  padding: 10px 18px;
+  background: #ffffff;
+  border-radius: 999px;
+  border: 1px solid #ebdcd0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.025);
+  width: fit-content;
+}
+
+.perfumes-page-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #dcd1c2;
+  background: #ffffff;
+  color: #1a140e;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.perfumes-page-btn:hover:not(:disabled) {
+  background: #f7f1e7;
+  border-color: #a47e43;
+}
+
+.perfumes-page-btn:disabled {
+  color: #c4b8a9;
+  border-color: #eee4d8;
+  cursor: not-allowed;
+}
+
+.perfumes-page-number {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid #e4d8c8;
+  background: #ffffff;
+  color: #4a4136;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.perfumes-page-number.active {
+  border-color: #1a140e;
+  background: #1a140e;
+  color: #f7efe4;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(26, 20, 14, 0.18);
+}
+
+.perfumes-page-ellipsis {
+  padding: 0 4px;
+  color: #9c8e7e;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Loading Skeletons & State Containers
+   ========================================================================== */
+.perfumes-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.perfume-skeleton-card {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #ebdcd0;
+  height: 460px;
+  display: flex;
+  flex-direction: column;
+}
+
+.perfume-skeleton-image {
+  height: 270px;
+  background: linear-gradient(90deg, #f0e8dc 25%, #f9f4ed 50%, #f0e8dc 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.perfume-skeleton-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.perfume-skeleton-line {
+  height: 13px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0e8dc 25%, #f9f4ed 50%, #f0e8dc 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.perfumes-state-container {
+  padding: 70px 20px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #ebdcd0;
+  max-width: 620px;
+  margin: 30px auto 60px;
+  box-shadow: 0 6px 24px rgba(45, 30, 15, 0.02);
+}
+
+.perfumes-state-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #fbf5eb;
+  border: 1px solid #ebd8be;
+  display: grid;
+  place-items: center;
+  color: #a47e43;
+  margin: 0 auto 16px;
+}
+
+.perfumes-state-container h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 24px;
+  margin: 0 0 8px;
+  color: #19140e;
+}
+
+.perfumes-state-container p {
+  color: #7b6f60;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+
+/* ==========================================================================
+   Responsive Archive Breakpoints
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .perfumes-filters-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .perfumes-mobile-filter-toggle {
+    display: inline-flex;
+  }
+  .perfumes-filters-grid {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #f1e9dd;
+  }
+  .perfumes-filters-grid.mobile-open {
+    display: grid;
+  }
+  .perfumes-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .perfumes-grid {
+    grid-template-columns: 1fr;
+  }
+  .perfumes-filters-grid {
+    grid-template-columns: 1fr;
+  }
+  .perfumes-hero {
+    padding: 28px 0 20px;
+  }
+  .perfumes-hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .perfumes-count-pill {
+    text-align: left;
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Perfume Detail Page Layout & Luxury Typography
+   ========================================================================== */
+
+.pdp-shell {
+  padding-top: 28px;
+  padding-bottom: 90px;
+}
+
+/* Breadcrumb Navigation Bar */
+.pdp-breadcrumb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+  padding: 10px 18px;
+  background: #ffffff;
+  border-radius: 999px;
+  border: 1px solid #ebdcd0;
+  box-shadow: 0 2px 10px rgba(35, 20, 10, 0.02);
+  font-size: 12.5px;
+}
+
+.pdp-breadcrumb-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #7d6e5d;
+}
+
+.pdp-breadcrumb-links a {
+  color: #6a5843;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.pdp-breadcrumb-links a:hover {
+  color: #a47e43;
+}
+
+.pdp-breadcrumb-sep {
+  color: #c9bea7;
+  font-size: 11px;
+}
+
+.pdp-breadcrumb-current {
+  color: #1a140e;
+  font-weight: 600;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdp-breadcrumb-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdp-share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #ddd1c0;
+  background: #fbf9f5;
+  color: #4b3e2e;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pdp-share-btn:hover {
+  background: #f3ece0;
+  border-color: #a47e43;
+  color: #19140e;
+}
+
+.pdp-back-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #ddd1c0;
+  background: #ffffff;
+  color: #4b3e2e;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.pdp-back-pill:hover {
+  background: #19140e;
+  color: #ffffff;
+  border-color: #19140e;
+}
+
+/* Skeletons */
+.perfume-detail-skeleton-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 56px;
+  min-height: 550px;
+}
+
+.perfume-skeleton-image-card {
+  height: 540px;
+  border-radius: 24px;
+  background: linear-gradient(90deg, #f0e8dc 25%, #f9f4ed 50%, #f0e8dc 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border: 1px solid #ebdcd0;
+}
+
+.perfume-skeleton-info-card {
+  display: flex;
+  flex-direction: column;
+  padding-top: 10px;
+}
+
+/* 2-Column Product Detail Layout */
+.perfume-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.perfume-detail-gallery {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.perfume-detail-main-img-card {
+  height: clamp(380px, 42vw, 480px);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at center, #ffffff 0%, #faf6f0 100%);
+  border: 1px solid #ebdcd0;
+  overflow: hidden;
+  box-shadow: 0 14px 38px rgba(45, 30, 15, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.perfume-image-seal-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(200, 175, 135, 0.5);
+  color: #8c6e3b;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.perfume-detail-img {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  padding: 32px;
+  transition: transform 0.3s ease;
+}
+
+.perfume-detail-img:hover {
+  transform: scale(1.03);
+}
+
+/* Placeholder Flacon Styling in PDP */
+.pdp-placeholder-wrap {
+  height: 100%;
+  padding: 40px 24px;
+}
+
+.pdp-flacon-svg {
+  width: 90px;
+  height: 125px;
+  color: #c4a673;
+  margin-bottom: 16px;
+}
+
+.pdp-flacon-artisan-note {
+  margin-top: 10px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a4917a;
+  font-weight: 600;
+}
+
+/* Provenance / Source Verification Card */
+.perfume-source-card {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e7ded0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
+}
+
+.perfume-source-info {
+  flex: 1;
+  min-width: 220px;
+}
+
+.perfume-source-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.perfume-source-title-row strong {
+  font-size: 12.5px;
+  color: #261d15;
+  font-weight: 700;
+}
+
+.perfume-source-shield {
+  color: #a47e43;
+}
+
+.perfume-source-info p {
+  margin: 0;
+  font-size: 11.5px;
+  color: #7a6e60;
+  line-height: 1.4;
+}
+
+.perfume-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  background: #19140e;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.perfume-source-link:hover {
+  background: #a47e43;
+}
+
+/* Detail Right Column: Information */
+.perfume-detail-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.perfume-brand-eyebrow-wrap {
+  margin-bottom: 8px;
+}
+
+.perfume-detail-brand {
+  display: inline-block;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  color: #a47e43;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.perfume-detail-brand:hover {
+  color: #63471c;
+}
+
+.perfume-detail-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(32px, 3.8vw, 46px);
+  line-height: 1.15;
+  color: #19140e;
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+
+/* Structured Metadata Bar */
+.perfume-detail-meta-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ebdcd0;
+  margin-bottom: 24px;
+}
+
+.perfume-meta-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f7f1e6;
+  border: 1px solid #e4d7c3;
+  color: #4b3e2e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.perfume-meta-gender {
+  background: #f4ecdf;
+  border-color: #ded0be;
+  color: #3b2f21;
+}
+
+.perfume-meta-family {
+  background: #faf4e8;
+  border-color: #eedcc0;
+  color: #6c542a;
+}
+
+.perfume-meta-unrated {
+  background: #fdfaf5;
+  border-style: dashed;
+  color: #8c7a65;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.perfume-detail-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fbf5eb;
+  border: 1px solid #edd5a8;
+  color: #8c6928;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.perfume-rating-score {
+  font-weight: 800;
+  color: #1a140e;
+}
+
+.perfume-rating-max {
+  font-size: 11px;
+  color: #9c8a74;
+  font-weight: 600;
+}
+
+.perfume-rating-votes {
+  font-weight: 500;
+  color: #88745c;
+  font-size: 11.5px;
+  margin-left: 2px;
+}
+
+/* Section Eyebrow Header */
+.perfume-section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: #92754d;
+  margin-bottom: 10px;
+}
+
+/* Accords Section */
+.perfume-detail-accords-section {
+  margin-bottom: 26px;
+}
+
+.perfume-accords-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.perfume-detail-accord-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.perfume-detail-accord-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+}
+
+.perfume-accord-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.perfume-accord-name {
+  text-transform: capitalize;
+}
+
+.perfume-detail-accord-score {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+/* The Olfactory Note Architecture (Pyramid) */
+.perfume-pyramid-section {
+  margin: 28px 0;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #ebdcd0;
+  padding: 24px 26px;
+  box-shadow: 0 6px 24px rgba(40, 25, 10, 0.03);
+}
+
+.perfume-pyramid-header {
+  margin-bottom: 18px;
+}
+
+.perfume-pyramid-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 22px;
+  margin: 0 0 4px;
+  color: #19140e;
+  font-weight: 700;
+}
+
+.perfume-pyramid-subtitle {
+  font-size: 12px;
+  color: #8c7c6a;
+  line-height: 1.4;
+}
+
+.perfume-pyramid-tier {
+  padding: 16px 0;
+  border-bottom: 1px solid #f2eae0;
+}
+
+.perfume-pyramid-tier:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.perfume-tier-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.perfume-tier-icon-wrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fbf5eb;
+  border: 1px solid #ebd8be;
+  display: grid;
+  place-items: center;
+  color: #a47e43;
+  flex-shrink: 0;
+}
+
+.perfume-tier-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.perfume-tier-name {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: #2b2218;
+}
+
+.perfume-tier-hint {
+  font-size: 11px;
+  color: #968673;
+}
+
+.perfume-tier-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-left: 36px;
+}
+
+.perfume-note-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #f9f5ee;
+  border: 1px solid #e6dccf;
+  color: #382e23;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.perfume-note-chip:hover {
+  background: #ffffff;
+  border-color: #a47e43;
+  color: #19140e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Confidential Notes State */
+.perfume-notes-confidential {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #fdfaf5;
+  border: 1px dashed #ded4c4;
+}
+
+.perfume-confidential-icon {
+  color: #a47e43;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.perfume-notes-confidential p {
+  margin: 0;
+  font-size: 13px;
+  color: #7b6d5c;
+  line-height: 1.5;
+  font-style: italic;
+}
+
+/* Master Perfumer / Nose Card */
+.perfume-perfumer-card {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #ebdcd0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 4px 14px rgba(45, 30, 15, 0.02);
+}
+
+.perfume-perfumer-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fbf5eb;
+  border: 1px solid #ebd8be;
+  display: grid;
+  place-items: center;
+  color: #a47e43;
+  flex-shrink: 0;
+}
+
+.perfume-perfumer-content {
+  flex: 1;
+}
+
+.perfume-perfumer-label {
+  display: block;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: #92754d;
+}
+
+.perfume-perfumer-names {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1a140e;
+}
+
+/* Formulation Narrative & Character (Description) */
+.perfume-detail-desc {
+  margin-bottom: 28px;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #ebdcd0;
+  padding: 22px 24px;
+  box-shadow: 0 4px 16px rgba(45, 30, 15, 0.02);
+}
+
+.perfume-desc-text {
+  margin: 0;
+  line-height: 1.75;
+  color: #55483a;
+  font-size: 14.5px;
+}
+
+/* MPerfume Concierge Callout */
+.perfume-concierge-callout {
+  margin: 28px 0;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fdfbf7 0%, #f6eee0 100%);
+  border: 1px solid #e5d7c3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: 0 8px 26px rgba(164, 126, 67, 0.06);
+}
+
+.perfume-concierge-text {
+  flex: 1;
+  min-width: 240px;
+}
+
+.perfume-concierge-badge {
+  display: inline-block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: #8c6e3b;
+  margin-bottom: 4px;
+}
+
+.perfume-concierge-text h4 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  margin: 0 0 6px;
+  color: #1a140e;
+}
+
+.perfume-concierge-text p {
+  margin: 0;
+  font-size: 13px;
+  color: #6d5f4f;
+  line-height: 1.5;
+}
+
+.perfume-concierge-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pdp-ai-btn {
+  font-size: 12.5px;
+  padding: 10px 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(26, 20, 14, 0.15);
+}
+
+.pdp-brand-btn {
+  font-size: 12.5px;
+  padding: 10px 18px;
+  background: #ffffff;
+  color: #1a140e;
+  border-color: #d8c8b4;
+  text-decoration: none;
+}
+
+/* Bottom Navigation */
+.perfume-detail-bottom-nav {
+  margin-top: 10px;
+  padding-top: 20px;
+  border-top: 1px solid #ebdcd0;
+}
+
+.perfume-bottom-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6a5944;
+  text-decoration: none;
+  transition: color 0.15s ease, gap 0.15s ease;
+}
+
+.perfume-bottom-nav-link:hover {
+  color: #a47e43;
+  gap: 11px;
+}
+
+/* Responsive Media Queries */
+@media (max-width: 960px) {
+  .perfume-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .perfume-detail-gallery {
+    position: static;
+  }
+  .perfume-detail-main-img-card {
+    height: 380px;
+  }
+  .perfumes-hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .perfume-detail-main-img-card {
+    height: 300px;
+  }
+  .perfume-detail-title {
+    font-size: 28px;
+  }
+  .perfume-tier-notes {
+    padding-left: 0;
+  }
+  .perfumes-grid {
+    grid-template-columns: 1fr;
+  }
+  .perfumes-filters-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .perfume-concierge-callout {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .perfume-concierge-actions {
+    width: 100%;
+  }
+  .perfume-concierge-actions .primary-btn,
+  .perfume-concierge-actions .secondary-btn {
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+  }
+}

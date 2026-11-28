@@ -24,3 +24,19 @@ export async function getProduct(req,res){
 export async function createProduct(req,res){
   const product=await Product.create(req.body); res.status(201).json({product});
 }
+
+export async function updateProductAddress(req, res) {
+  try {
+    const { id } = req.params;
+    const { zone, rackNo, shelfNo, boxNo, addressNotes } = req.body;
+    const location = `${zone} · ${rackNo} · ${shelfNo} · ${boxNo}`;
+    const product = await Product.findOneAndUpdate(
+      { $or: [{ slug: id }, { sku: id }] },
+      { $set: { zone, rackNo, shelfNo, boxNo, addressNotes, location } },
+      { new: true }
+    );
+    res.json({ success: true, product });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}

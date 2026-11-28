@@ -33,16 +33,23 @@ export default function ArSelect({
   const menuRef = useRef(null);
   const searchInputRef = useRef(null);
 
-  // Normalize options
+  // Normalize options safely
   const normalizedOptions = options.map((opt) => {
+    if (opt === null || opt === undefined) return { label: '', value: '' };
     if (typeof opt === 'string' || typeof opt === 'number') {
       return { label: String(opt), value: String(opt) };
     }
-    return { label: String(opt.label), value: String(opt.value) };
+    const val = opt.value !== undefined ? opt.value : (opt.id !== undefined ? opt.id : opt.label);
+    const lab = opt.label !== undefined ? opt.label : (opt.name !== undefined ? opt.name : val);
+    return { label: String(lab ?? ''), value: String(val ?? '') };
   });
 
-  // Calculate selected label
-  const selectedStr = value !== undefined && value !== null ? String(value) : '';
+  // Calculate selected label safely avoiding [object Object]
+  const rawValue =
+    typeof value === 'object' && value !== null
+      ? (value.target && value.target.value !== undefined ? value.target.value : (value.value !== undefined ? value.value : ''))
+      : value;
+  const selectedStr = rawValue !== undefined && rawValue !== null ? String(rawValue) : '';
   const selectedOption = normalizedOptions.find(
     (opt) => opt.value.toLowerCase() === selectedStr.toLowerCase()
   );

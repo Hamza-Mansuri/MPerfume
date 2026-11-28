@@ -235,7 +235,7 @@ export default function ScentConcierge() {
 
     const timer = setTimeout(async () => {
       try {
-        const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+        const base = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' ? '/api' : 'http://localhost:5001/api');
         const response = await fetch(base + '/recommendations/concierge', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

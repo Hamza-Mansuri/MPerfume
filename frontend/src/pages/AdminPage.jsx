@@ -1,12 +1,56 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, FlaskConical, ListFilter, Boxes, ArrowRight, Plus, Search, ExternalLink } from 'lucide-react';
+import { ShieldCheck, FlaskConical, ListFilter, Boxes, ArrowRight, Search, ExternalLink, Image as ImageIcon } from 'lucide-react';
 import Header from '../components/Header.jsx';
 import Footer from '../components/Footer.jsx';
 import { demoProducts } from '../data/products.js';
+import { getPerfumeImageGovernanceSummary, getPerfumes } from '../lib/api.js';
+import {
+  formatImageStatusLabel,
+  formatImageSourceLabel,
+  formatImageLicenseLabel,
+} from '../utils/perfumeImage.js';
 
 export default function AdminPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [govSummary, setGovSummary] = useState(null);
+  const [govFilterStatus, setGovFilterStatus] = useState('UNVERIFIED_LEGACY');
+  const [govQuery, setGovQuery] = useState('');
+  const [govPerfumes, setGovPerfumes] = useState([]);
+  const [govLoading, setGovLoading] = useState(false);
+
+  useEffect(() => {
+    getPerfumeImageGovernanceSummary()
+      .then((res) => {
+        if (res?.success) setGovSummary(res);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    setGovLoading(true);
+    getPerfumes({
+      page: 1,
+      limit: 6,
+      imageStatus: govFilterStatus,
+      q: govQuery.trim() || undefined,
+    })
+      .then((res) => {
+        if (active && res?.success) {
+          setGovPerfumes(res.perfumes || []);
+        }
+      })
+      .catch(() => {
+        if (active) setGovPerfumes([]);
+      })
+      .finally(() => {
+        if (active) setGovLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [govFilterStatus, govQuery]);
 
   const filtered = demoProducts.filter((p) =>
     [p.name, p.type, p.family].join(' ').toLowerCase().includes(searchTerm.toLowerCase())
@@ -72,7 +116,7 @@ export default function AdminPage() {
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <Link
-              to="/ar/cno"
+              to="/ar/stock/add"
               style={{
                 background: 'linear-gradient(135deg, #8cb324 0%, #6e9415 100%)',
                 color: '#ffffff',
@@ -88,11 +132,11 @@ export default function AdminPage() {
               }}
             >
               <FlaskConical size={16} />
-              <span>Launch CNO Studio</span>
+              <span>Add Stock</span>
               <ArrowRight size={15} />
             </Link>
             <Link
-              to="/ar/cno-list"
+              to="/ar/stock/view"
               style={{
                 background: 'rgba(255, 255, 255, 0.1)',
                 border: '1px solid rgba(255, 255, 255, 0.2)',
@@ -108,7 +152,7 @@ export default function AdminPage() {
               }}
             >
               <ListFilter size={16} />
-              <span>CNO Registry</span>
+              <span>View Stock</span>
             </Link>
           </div>
         </div>
@@ -192,6 +236,117 @@ export default function AdminPage() {
             </div>
           ))}
         </div>
+
+        {/* ARCHIVE IMAGE GOVERNANCE INSPECTOR (ADMIN ONLY) */}
+        <section style={{ marginTop: '36px', background: '#ffffff', borderRadius: '16px', border: '1px solid #ebdcd0', padding: '22px 24px', boxShadow: '0 10px 30px rgba(0,0,0,0.03)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#7b5f35', fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                <ImageIcon size={14} />
+                <span>Archive Image Governance</span>
+              </div>
+              <h2 style={{ margin: '4px 0 0', fontSize: '20px', color: '#1a140e', fontFamily: "'Playfair Display', Georgia, serif" }}>
+                Perfume Image Provenance & Telemetry
+              </h2>
+            </div>
+
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <Link
+                to="/admin/perfumes/images"
+                className="primary-btn"
+                style={{ padding: '8px 14px', fontSize: '12.5px', textDecoration: 'none' }}
+              >
+                <ImageIcon size={14} />
+                <span>Open Image Curation Studio</span>
+                <ArrowRight size={13} />
+              </Link>
+              <input
+                type="text"
+                placeholder="Filter perfume or brand..."
+                value={govQuery}
+                onChange={(e) => setGovQuery(e.target.value)}
+                style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #ddd2c4', fontSize: '13px', minWidth: '200px' }}
+              />
+              <select
+                value={govFilterStatus}
+                onChange={(e) => setGovFilterStatus(e.target.value)}
+                style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #ddd2c4', fontSize: '13px', background: '#fff' }}
+              >
+                <option value="VERIFIED">VERIFIED</option>
+                <option value="UNVERIFIED_LEGACY">UNVERIFIED_LEGACY</option>
+                <option value="BROKEN">BROKEN</option>
+                <option value="PLACEHOLDER">PLACEHOLDER</option>
+                <option value="REJECTED">REJECTED</option>
+              </select>
+            </div>
+          </div>
+
+          {govSummary && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '10px', marginBottom: '16px' }}>
+              {[
+                ['Total Perfumes', govSummary.total || 0, '#1e293b'],
+                ['Verified', govSummary.byStatus?.VERIFIED || 0, '#047857'],
+                ['Unverified Legacy', govSummary.byStatus?.UNVERIFIED_LEGACY || 0, '#b45309'],
+                ['Broken Telemetry', govSummary.byStatus?.BROKEN || 0, '#b91c1c'],
+                ['Placeholder', govSummary.byStatus?.PLACEHOLDER || 0, '#475569'],
+              ].map(([label, val, col]) => (
+                <div key={label} style={{ background: '#faf7f2', border: '1px solid #eadfd1', borderRadius: '10px', padding: '10px 12px' }}>
+                  <div style={{ fontSize: '11px', color: '#786d60', fontWeight: 600 }}>{label}</div>
+                  <div style={{ fontSize: '18px', fontWeight: 800, color: col }}>{Number(val).toLocaleString()}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {govLoading ? (
+            <div style={{ fontSize: '13px', color: '#786d60', padding: '12px 0' }}>Loading image governance records...</div>
+          ) : govPerfumes.length === 0 ? (
+            <div style={{ fontSize: '13px', color: '#786d60', padding: '12px 0' }}>No records matching status {govFilterStatus}.</div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {govPerfumes.map((p) => (
+                <div
+                  key={p._id}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '1.2fr 1fr 1fr 1.6fr auto',
+                    gap: '10px',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid #f0e6d9',
+                    fontSize: '12px',
+                    background: '#fffdfb',
+                  }}
+                >
+                  <div>
+                    <strong style={{ color: '#1a140e', display: 'block' }}>{p.name}</strong>
+                    <span style={{ color: '#786d60' }}>{p.brand}</span>
+                  </div>
+                  <div>
+                    <div><strong>Status:</strong> {formatImageStatusLabel(p.imageStatus)}</div>
+                    <div style={{ color: '#64748b' }}><strong>Source:</strong> {formatImageSourceLabel(p.imageSource)}</div>
+                  </div>
+                  <div>
+                    <div><strong>License:</strong> {formatImageLicenseLabel(p.imageLicense)}</div>
+                    <div style={{ color: '#64748b' }}><strong>Attribution:</strong> {p.imageAttribution || 'None'}</div>
+                  </div>
+                  <div style={{ wordBreak: 'break-all', color: '#475569' }}>
+                    <div><strong>URL:</strong> {p.images?.primary || 'None'}</div>
+                    <div><strong>Fetched:</strong> {p.imageFetchedAt ? new Date(p.imageFetchedAt).toLocaleDateString() : '—'}</div>
+                  </div>
+                  <Link
+                    to={`/perfumes/${encodeURIComponent(p.slug || p._id)}?admin=1`}
+                    style={{ color: '#7b5f35', fontWeight: 700, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                  >
+                    <span>Inspect</span>
+                    <ExternalLink size={12} />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
       <Footer />
     </div>

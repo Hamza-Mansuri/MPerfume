@@ -29,10 +29,10 @@ export default function Footer() {
         {/* Explore Links */}
         <div>
           <p className="eyebrow" style={{ color: '#c6a56b' }}>Curated Treasury</p>
-          <Link to="/shop">Artisanal Pure Attars</Link>
-          <Link to="/shop">Eau de Parfum Sprays</Link>
+          <Link to="/shop">Artisanal Store Creations</Link>
+          <Link to="/perfumes">World Perfume Archive (74k+)</Link>
           <Link to="/ai-discovery">AI Scent Concierge</Link>
-          <Link to="/ar/cno" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--ar-green, #99c229)' }}>
+          <Link to="/ar/stock/add" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--ar-green, #99c229)' }}>
             <ShieldCheck size={13} />
             <span>AR Business Portal</span>
           </Link>
@@ -42,7 +42,7 @@ export default function Footer() {
         <div>
           <p className="eyebrow" style={{ color: '#c6a56b' }}>Private Salon</p>
           <Link to="/login">Client Account</Link>
-          <Link to="/ar/cno-list">CNO Formulation Registry</Link>
+          <Link to="/ar/stock/view">Fragrance Stock Registry</Link>
           <a href="#story">Our Heritage & Deg Craft</a>
           <a href="#">Bespoke Commission</a>
         </div>

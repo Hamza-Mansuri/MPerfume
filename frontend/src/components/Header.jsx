@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, Search, ShoppingBag, UserRound, ShieldCheck, X, Sparkles, ChevronRight, FlaskConical, ListFilter, Boxes } from 'lucide-react';
+import { Menu, Search, ShoppingBag, UserRound, ShieldCheck, X, Sparkles, ChevronRight, FlaskConical, ListFilter, Boxes, PlusCircle } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 export default function Header() {
@@ -38,12 +38,13 @@ export default function Header() {
         <nav className="desktop-nav">
           <Link to="/">Home</Link>
           <Link to="/shop">Shop</Link>
+          <Link to="/perfumes">Archive (74k+)</Link>
           <Link to="/ai-discovery" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
             <Sparkles size={14} style={{ color: 'var(--gold, #c6a56b)' }} />
             <span>AI Discovery</span>
           </Link>
           <a href="/#story">Our Story</a>
-          <Link to="/ar/cno" className="ar-nav-pill" title="Admin Rights - Business Portal">
+          <Link to="/ar/stock/add" className="ar-nav-pill" title="Admin Rights - Business Portal">
             <ShieldCheck size={13} strokeWidth={2.5} />
             <span>AR (Admin Rights)</span>
           </Link>
@@ -61,7 +62,7 @@ export default function Header() {
             <ShoppingBag size={18} />
           </button>
           <Link
-            to="/ar/cno"
+            to="/ar/stock/add"
             className="icon-button mobile-only"
             aria-label="Admin Rights"
             title="AR Business Portal"
@@ -114,7 +115,11 @@ export default function Header() {
             <ChevronRight size={16} />
           </Link>
           <Link to="/shop" className="mp-mobile-nav-item" onClick={() => setMobileNavOpen(false)}>
-            <span>Shop All Fragrances</span>
+            <span>Shop Store Products</span>
+            <ChevronRight size={16} />
+          </Link>
+          <Link to="/perfumes" className="mp-mobile-nav-item" onClick={() => setMobileNavOpen(false)}>
+            <span>World Perfume Archive (74k+)</span>
             <ChevronRight size={16} />
           </Link>
           <Link to="/ai-discovery" className="mp-mobile-nav-item" onClick={() => setMobileNavOpen(false)}>
@@ -139,17 +144,17 @@ export default function Header() {
               </div>
             </div>
             <div className="mp-mobile-ar-links">
-              <Link to="/ar/cno" className="mp-mobile-ar-item" onClick={() => setMobileNavOpen(false)}>
-                <FlaskConical size={15} />
-                <span>Chief Nose Officer (CNO) Form</span>
+              <Link to="/ar/stock/add" className="mp-mobile-ar-item" onClick={() => setMobileNavOpen(false)}>
+                <PlusCircle size={15} />
+                <span>Add Stock</span>
               </Link>
-              <Link to="/ar/cno-list" className="mp-mobile-ar-item" onClick={() => setMobileNavOpen(false)}>
+              <Link to="/ar/stock/view" className="mp-mobile-ar-item" onClick={() => setMobileNavOpen(false)}>
                 <ListFilter size={15} />
-                <span>CNO Sample Registry</span>
+                <span>View Stock</span>
               </Link>
               <Link to="/ar/products" className="mp-mobile-ar-item" onClick={() => setMobileNavOpen(false)}>
                 <Boxes size={15} />
-                <span>Store Products Registry</span>
+                <span>Store Catalog Inventory</span>
               </Link>
             </div>
           </div>
