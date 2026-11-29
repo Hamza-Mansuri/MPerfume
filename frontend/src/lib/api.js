@@ -512,9 +512,21 @@ export async function reportBrokenPerfumeImage(perfumeOrId) {
   }
 }
 
+function buildMatchWindowQuery(params = {}) {
+  const qp = new URLSearchParams();
+  if (params.limit !== undefined) qp.set('limit', String(params.limit));
+  if (params.offset !== undefined) qp.set('offset', String(params.offset));
+  const qs = qp.toString();
+  return qs ? `?${qs}` : '';
+}
+
 // GET /api/cno/:id/evaluations/:evaluationId/matches (Phase 4A Contract)
-export async function getCnoEvaluationMatches(cnoId, evaluationId = 'latest') {
-  const res = await fetch(`${API_URL}/cno/${cnoId}/evaluations/${evaluationId}/matches`);
+export async function getCnoEvaluationMatches(cnoId, evaluationId = 'latest', params = {}, options = {}) {
+  const qs = buildMatchWindowQuery(params);
+  const res = await fetch(
+    `${API_URL}/cno/${cnoId}/evaluations/${evaluationId}/matches${qs}`,
+    options.signal ? { signal: options.signal } : undefined
+  );
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.message || `Failed to fetch perfume matches: ${res.status}`);
@@ -523,9 +535,11 @@ export async function getCnoEvaluationMatches(cnoId, evaluationId = 'latest') {
 }
 
 // GET /api/cno/:id/formulations/:formulationId/evaluations/:evaluationId/matches
-export async function getCnoFormulationEvaluationMatches(cnoId, formulationId, evaluationId = 'latest') {
+export async function getCnoFormulationEvaluationMatches(cnoId, formulationId, evaluationId = 'latest', params = {}, options = {}) {
+  const qs = buildMatchWindowQuery(params);
   const res = await fetch(
-    `${API_URL}/cno/${encodeURIComponent(cnoId)}/formulations/${encodeURIComponent(formulationId)}/evaluations/${encodeURIComponent(evaluationId)}/matches`
+    `${API_URL}/cno/${encodeURIComponent(cnoId)}/formulations/${encodeURIComponent(formulationId)}/evaluations/${encodeURIComponent(evaluationId)}/matches${qs}`,
+    options.signal ? { signal: options.signal } : undefined
   );
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -535,11 +549,12 @@ export async function getCnoFormulationEvaluationMatches(cnoId, formulationId, e
 }
 
 // POST /api/cno/:id/matches/preview
-export async function getCnoPreviewMatches(cnoId, fragranceProfile) {
+export async function getCnoPreviewMatches(cnoId, fragranceProfile, options = {}) {
   const res = await fetch(`${API_URL}/cno/${cnoId}/matches/preview`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(fragranceProfile || {}),
+    ...(options.signal ? { signal: options.signal } : {}),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -549,13 +564,14 @@ export async function getCnoPreviewMatches(cnoId, fragranceProfile) {
 }
 
 // POST /api/cno/:id/formulations/:formulationId/matches/preview
-export async function getCnoFormulationPreviewMatches(cnoId, formulationId, payload) {
+export async function getCnoFormulationPreviewMatches(cnoId, formulationId, payload, options = {}) {
   const res = await fetch(
     `${API_URL}/cno/${encodeURIComponent(cnoId)}/formulations/${encodeURIComponent(formulationId)}/matches/preview`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload || {}),
+      ...(options.signal ? { signal: options.signal } : {}),
     }
   );
   if (!res.ok) {

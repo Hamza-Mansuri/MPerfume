@@ -29,6 +29,8 @@ import {
 import { resolvePerfumeImage } from '../../utils/perfumeImage.js';
 import PerfumeFlaconPlaceholder from '../perfumes/PerfumeFlaconPlaceholder.jsx';
 
+const BENCHMARK_MATCH_PAGE_SIZE = 5;
+
 const DEFAULT_EXPLORE_PAGINATION = {
   page: 1,
   limit: 24,
@@ -72,6 +74,18 @@ function mergeOrderedTierItems(matched = [], all = [], maxTotal = 6) {
     }
   }
   return ordered;
+}
+
+function mergeUniqueMatches(existing = [], incoming = []) {
+  const seen = new Set(existing.map((m) => String(m?.perfumeId || '')).filter(Boolean));
+  const appended = [];
+  for (const item of incoming) {
+    const id = String(item?.perfumeId || '');
+    if (id && seen.has(id)) continue;
+    if (id) seen.add(id);
+    appended.push(item);
+  }
+  return [...existing, ...appended];
 }
 
 function MatchPerfumeThumb({ match }) {
@@ -464,7 +478,13 @@ function createFormulationTabState(ctx) {
     // Isolated Fragrance Matching state for this tab ONLY
     matches: [],
     loadingMatches: false,
+    loadingMoreMatches: false,
+    hasMoreMatches: false,
+    totalMatches: 0,
+    matchedNextOffset: 0,
+    matchedRequestContext: null,
     matchError: false,
+    loadMoreError: '',
     hasAttemptedMatch: false,
 
     // Isolated Explore All Fragrance Matches state for this tab ONLY
@@ -607,11 +627,14 @@ export default function EvaluateSampleModal({
   const sampleId = currentSample._id || currentSample.id;
   const searchTimersRef = useRef({});
   const searchAbortControllersRef = useRef({});
+  const matchAbortControllersRef = useRef({});
+  const matchRequestSeqRef = useRef({});
 
   useEffect(() => {
     return () => {
       Object.values(searchTimersRef.current).forEach((t) => clearTimeout(t));
       Object.values(searchAbortControllersRef.current).forEach((c) => c.abort());
+      Object.values(matchAbortControllersRef.current).forEach((c) => c.abort());
     };
   }, []);
   useEffect(() => {
@@ -741,6 +764,12 @@ export default function EvaluateSampleModal({
 
   const handleResetToIntake = () => {
     const fId = activeFormId;
+    if (matchAbortControllersRef.current[fId]) {
+      matchAbortControllersRef.current[fId].abort();
+      delete matchAbortControllersRef.current[fId];
+    }
+    matchRequestSeqRef.current[fId] = (matchRequestSeqRef.current[fId] || 0) + 1;
+
     const s1 = activeCtx.stage1Profile;
     const nextNotes = {
       topNotes: [...s1.topNotes],
@@ -752,7 +781,14 @@ export default function EvaluateSampleModal({
       ...nextNotes,
       matches: [],
       hasAttemptedMatch: false,
+      loadingMatches: false,
+      loadingMoreMatches: false,
+      hasMoreMatches: false,
+      totalMatches: 0,
+      matchedNextOffset: 0,
+      matchedRequestContext: null,
       matchError: false,
+      loadMoreError: '',
       ...(tabState.searchQuery?.trim() ? { searchPage: 1 } : {}),
     });
     if (tabState.searchQuery?.trim()) {
@@ -966,9 +1002,40 @@ export default function EvaluateSampleModal({
     );
   }, [activeCtx.stage1Profile, tabState.topNotes, tabState.heartNotes, tabState.baseNotes, tabState.accords]);
 
+  const executeBenchmarkMatchRequest = async ({
+    fId,
+    requestCtx,
+    limit = BENCHMARK_MATCH_PAGE_SIZE,
+    offset = 0,
+    signal,
+  }) => {
+    if (requestCtx.useEvalEndpoint && requestCtx.evalId) {
+      return requestCtx.isItemScoped
+        ? getCnoFormulationEvaluationMatches(sampleId, fId, requestCtx.evalId, { limit, offset }, { signal })
+        : getCnoEvaluationMatches(sampleId, requestCtx.evalId, { limit, offset }, { signal });
+    }
+    const payload = {
+      formulationId: fId,
+      profile: requestCtx.profile,
+      fragranceProfile: requestCtx.snapNotes,
+      limit,
+      offset,
+    };
+    return requestCtx.isItemScoped
+      ? getCnoFormulationPreviewMatches(sampleId, fId, payload, { signal })
+      : getCnoPreviewMatches(sampleId, payload, { signal });
+  };
+
   // Scoped Fragrance Matching strictly for the active formulation tab
   const handleFindMatches = async () => {
     const fId = activeFormId;
+    if (matchAbortControllersRef.current[fId]) {
+      matchAbortControllersRef.current[fId].abort();
+      delete matchAbortControllersRef.current[fId];
+    }
+    const reqSeq = (matchRequestSeqRef.current[fId] || 0) + 1;
+    matchRequestSeqRef.current[fId] = reqSeq;
+
     const snapNotes = {
       topNotes: [...(tabState.topNotes || [])],
       heartNotes: [...(tabState.heartNotes || [])],
@@ -986,19 +1053,31 @@ export default function EvaluateSampleModal({
       patchTabState(fId, {
         hasAttemptedMatch: true,
         matchError: false,
+        loadMoreError: '',
+        loadingMatches: false,
+        loadingMoreMatches: false,
+        hasMoreMatches: false,
+        totalMatches: 0,
+        matchedNextOffset: 0,
+        matchedRequestContext: null,
         matches: [],
       });
       return;
     }
 
+    const controller = new AbortController();
+    matchAbortControllersRef.current[fId] = controller;
+
     patchTabState(fId, {
       loadingMatches: true,
+      loadingMoreMatches: false,
       matchError: false,
+      loadMoreError: '',
+      hasMoreMatches: false,
       hasAttemptedMatch: true,
     });
 
     try {
-      let result;
       const evs = activeCtx.evaluations || [];
       const latestEv = evs.length > 0 ? evs[evs.length - 1] : null;
       const matchesStoredEval =
@@ -1007,33 +1086,137 @@ export default function EvaluateSampleModal({
         !isModifiedFromStage1 &&
         JSON.stringify(latestEv.fragranceProfile || {}) === JSON.stringify(snapNotes);
 
-      if (matchesStoredEval && (latestEv.trialId || latestEv._id)) {
-        const evalId = latestEv.trialId || latestEv._id;
-        result = activeCtx.isItemScoped
-          ? await getCnoFormulationEvaluationMatches(sampleId, fId, evalId)
-          : await getCnoEvaluationMatches(sampleId, evalId);
-      } else {
-        const payload = {
-          formulationId: fId,
-          profile: activeCtx.profile,
-          fragranceProfile: snapNotes,
-        };
-        result = activeCtx.isItemScoped
-          ? await getCnoFormulationPreviewMatches(sampleId, fId, payload)
-          : await getCnoPreviewMatches(sampleId, payload);
-      }
+      const requestCtx = {
+        isItemScoped: activeCtx.isItemScoped,
+        profile: activeCtx.profile,
+        snapNotes,
+        useEvalEndpoint: Boolean(matchesStoredEval && (latestEv.trialId || latestEv._id)),
+        evalId: latestEv?.trialId || latestEv?._id || null,
+      };
+
+      const result = await executeBenchmarkMatchRequest({
+        fId,
+        requestCtx,
+        limit: BENCHMARK_MATCH_PAGE_SIZE,
+        offset: 0,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted || matchRequestSeqRef.current[fId] !== reqSeq) return;
+
+      const incoming = Array.isArray(result?.matches) ? result.matches : [];
+      const total = typeof result?.total === 'number' ? result.total : incoming.length;
+      const hasMore =
+        typeof result?.hasMore === 'boolean'
+          ? result.hasMore && incoming.length > 0
+          : incoming.length === BENCHMARK_MATCH_PAGE_SIZE;
 
       patchTabState(fId, {
         loadingMatches: false,
-        matches: Array.isArray(result?.matches) ? result.matches : [],
+        loadingMoreMatches: false,
+        matchError: false,
+        loadMoreError: '',
+        matches: incoming,
+        totalMatches: total,
+        matchedNextOffset: incoming.length,
+        hasMoreMatches: hasMore,
+        matchedRequestContext: requestCtx,
       });
     } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted || matchRequestSeqRef.current[fId] !== reqSeq) {
+        return;
+      }
       console.error('Formulation fragrance matching error:', err);
       patchTabState(fId, {
         loadingMatches: false,
+        loadingMoreMatches: false,
         matchError: true,
+        hasMoreMatches: false,
+        totalMatches: 0,
+        matchedNextOffset: 0,
+        matchedRequestContext: null,
         matches: [],
       });
+    } finally {
+      if (matchAbortControllersRef.current[fId] === controller) {
+        delete matchAbortControllersRef.current[fId];
+      }
+    }
+  };
+
+  // Progressively load next 5 ranked benchmark matches for the active formulation tab
+  const handleLoadMoreMatches = async () => {
+    const fId = activeFormId;
+    if (
+      tabState.loadingMatches ||
+      tabState.loadingMoreMatches ||
+      !tabState.hasMoreMatches ||
+      !tabState.matchedRequestContext
+    ) {
+      return;
+    }
+
+    const reqSeq = matchRequestSeqRef.current[fId] || 0;
+    const requestCtx = tabState.matchedRequestContext;
+    const offset = tabState.matchedNextOffset ?? (tabState.matches?.length || 0);
+
+    const controller = new AbortController();
+    matchAbortControllersRef.current[fId] = controller;
+
+    patchTabState(fId, {
+      loadingMoreMatches: true,
+      loadMoreError: '',
+    });
+
+    try {
+      const result = await executeBenchmarkMatchRequest({
+        fId,
+        requestCtx,
+        limit: BENCHMARK_MATCH_PAGE_SIZE,
+        offset,
+        signal: controller.signal,
+      });
+
+      if (controller.signal.aborted || (matchRequestSeqRef.current[fId] || 0) !== reqSeq) return;
+
+      const incoming = Array.isArray(result?.matches) ? result.matches : [];
+      patchTabState(fId, (current) => {
+        const prevMatches = Array.isArray(current.matches) ? current.matches : [];
+        const mergedMatches = mergeUniqueMatches(prevMatches, incoming);
+        const advancedOffset = offset + incoming.length;
+        const total =
+          typeof result?.total === 'number'
+            ? result.total
+            : Math.max(current.totalMatches || 0, mergedMatches.length);
+        const hasMore =
+          incoming.length === 0
+            ? false
+            : typeof result?.hasMore === 'boolean'
+            ? result.hasMore
+            : incoming.length === BENCHMARK_MATCH_PAGE_SIZE && advancedOffset < total;
+
+        return {
+          loadingMoreMatches: false,
+          loadMoreError: '',
+          matches: mergedMatches,
+          totalMatches: total,
+          matchedNextOffset: advancedOffset,
+          hasMoreMatches: hasMore,
+        };
+      });
+    } catch (err) {
+      if (err?.name === 'AbortError' || controller.signal.aborted || (matchRequestSeqRef.current[fId] || 0) !== reqSeq) {
+        return;
+      }
+      console.error('Load more fragrance matches error:', err);
+      patchTabState(fId, {
+        loadingMoreMatches: false,
+        loadMoreError: 'Unable to load more fragrance matches. Please try again.',
+      });
+    } finally {
+      if (matchAbortControllersRef.current[fId] === controller) {
+        delete matchAbortControllersRef.current[fId];
+      }
     }
   };
 
@@ -1973,13 +2156,87 @@ export default function EvaluateSampleModal({
             )}
 
             {tabState.matches.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
                 <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                   Top {tabState.matches.length} Benchmark Matches for {activeCtx.formulationId} ({activeCtx.code})
                 </div>
                 {tabState.matches.map((m, idx) => (
                   <FragranceMatchCard key={m.perfumeId || idx} match={m} idx={idx} variant="benchmark" />
                 ))}
+
+                {tabState.loadMoreError && (
+                  <div
+                    style={{
+                      background: '#fef2f2',
+                      border: '1px solid #fecaca',
+                      borderRadius: 8,
+                      padding: '8px 12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: 8,
+                    }}
+                  >
+                    <span style={{ fontSize: 12, fontWeight: 600, color: '#991b1b' }}>
+                      {tabState.loadMoreError}
+                    </span>
+                    <button
+                      type="button"
+                      className="ar-btn-secondary"
+                      onClick={handleLoadMoreMatches}
+                      style={{ padding: '4px 10px', fontSize: 11.5, fontWeight: 700, borderColor: '#fca5a5', color: '#991b1b', background: '#ffffff' }}
+                    >
+                      Try Again
+                    </button>
+                  </div>
+                )}
+
+                {tabState.hasMoreMatches ? (
+                  <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 2 }}>
+                    <button
+                      type="button"
+                      onClick={handleLoadMoreMatches}
+                      disabled={tabState.loadingMoreMatches || tabState.loadingMatches}
+                      style={{
+                        padding: '6px 16px',
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        borderRadius: 8,
+                        border: '1px solid rgba(140, 179, 36, 0.45)',
+                        background: '#f7fee7',
+                        color: '#365314',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 6,
+                        cursor: tabState.loadingMoreMatches || tabState.loadingMatches ? 'not-allowed' : 'pointer',
+                        opacity: tabState.loadingMoreMatches || tabState.loadingMatches ? 0.7 : 1,
+                        maxWidth: '100%',
+                      }}
+                    >
+                      {tabState.loadingMoreMatches ? (
+                        <>
+                          <Loader2 size={13} className="ar-spin" />
+                          <span>Loading 5 more...</span>
+                        </>
+                      ) : (
+                        <span>+ More</span>
+                      )}
+                    </button>
+                  </div>
+                ) : !tabState.loadingMatches ? (
+                  <div
+                    style={{
+                      textAlign: 'center',
+                      fontSize: 11.5,
+                      color: '#64748b',
+                      padding: '4px 0 2px',
+                    }}
+                  >
+                    No more fragrance matches available.
+                  </div>
+                ) : null}
               </div>
             )}
 

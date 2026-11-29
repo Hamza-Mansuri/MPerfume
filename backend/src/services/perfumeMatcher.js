@@ -263,9 +263,14 @@ export async function findCandidatePerfumes(cnoProfile = {}) {
 
 /**
  * Main engine entry point: Matches a CNO evaluation fragrance profile against the 74,548 perfume database.
- * Returns the Top 5 strongest matches.
+ * Supports progressive offset/limit pagination over the ranked match list (defaults to Top 5).
  */
-export async function matchFragranceProfile(fragranceProfile = {}, sampleProfile = '', limit = 5) {
+export async function matchFragranceProfile(fragranceProfile = {}, sampleProfile = '', limit = 5, offset = 0) {
+  const parsedLimit = Number.parseInt(limit, 10);
+  const parsedOffset = Number.parseInt(offset, 10);
+  const safeLimit = Number.isFinite(parsedLimit) && parsedLimit >= 1 ? Math.min(50, parsedLimit) : 5;
+  const safeOffset = Number.isFinite(parsedOffset) && parsedOffset >= 0 ? parsedOffset : 0;
+
   const hasAccords = Array.isArray(fragranceProfile.accords) && fragranceProfile.accords.length > 0;
   const hasTop = Array.isArray(fragranceProfile.topNotes) && fragranceProfile.topNotes.length > 0;
   const hasHeart = Array.isArray(fragranceProfile.heartNotes) && fragranceProfile.heartNotes.length > 0;
@@ -274,6 +279,10 @@ export async function matchFragranceProfile(fragranceProfile = {}, sampleProfile
   if (!hasAccords && !hasTop && !hasHeart && !hasBase) {
     return {
       matches: [],
+      total: 0,
+      limit: safeLimit,
+      offset: safeOffset,
+      hasMore: false,
       message: 'No fragrance profile is available for matching.',
     };
   }
@@ -284,6 +293,10 @@ export async function matchFragranceProfile(fragranceProfile = {}, sampleProfile
   if (candidates.length === 0) {
     return {
       matches: [],
+      total: 0,
+      limit: safeLimit,
+      offset: safeOffset,
+      hasMore: false,
       message: 'No matching perfumes found in the database.',
     };
   }
@@ -300,22 +313,31 @@ export async function matchFragranceProfile(fragranceProfile = {}, sampleProfile
     }
   }
 
-  // 3. Sort descending by similarity
+  // 3. Sort descending by similarity with deterministic tie-breakers so paginated slices never drift or repeat
   scored.sort((a, b) => {
     if (b.similarity !== a.similarity) {
       return b.similarity - a.similarity;
     }
-    // Secondary sort: higher rating count / rating value
     const ratingB = b.perfumeDoc.rating?.value || 0;
     const ratingA = a.perfumeDoc.rating?.value || 0;
-    return ratingB - ratingA;
+    if (ratingB !== ratingA) {
+      return ratingB - ratingA;
+    }
+    const countB = b.perfumeDoc.rating?.count || 0;
+    const countA = a.perfumeDoc.rating?.count || 0;
+    if (countB !== countA) {
+      return countB - countA;
+    }
+    return String(a.perfumeDoc._id || '').localeCompare(String(b.perfumeDoc._id || ''));
   });
 
-  // 4. Select Top N matches (default 5)
-  const topMatches = scored.slice(0, limit).map((item, idx) => {
+  // 4. Select requested ranked window [offset, offset + limit)
+  const total = scored.length;
+  const sliced = scored.slice(safeOffset, safeOffset + safeLimit);
+  const topMatches = sliced.map((item, idx) => {
     const p = item.perfumeDoc;
     return {
-      rank: idx + 1,
+      rank: safeOffset + idx + 1,
       perfumeId: p._id?.toString() || p.id,
       name: p.name,
       brand: p.brand,
@@ -335,9 +357,19 @@ export async function matchFragranceProfile(fragranceProfile = {}, sampleProfile
     };
   });
 
+  const hasMore = safeOffset + topMatches.length < total;
+
   return {
     matches: topMatches,
-    message: topMatches.length ? `Found ${topMatches.length} matching perfumes.` : 'No matching perfumes found in the database.',
+    total,
+    limit: safeLimit,
+    offset: safeOffset,
+    hasMore,
+    message: topMatches.length
+      ? `Found ${topMatches.length} matching perfumes.`
+      : safeOffset > 0 && total > 0
+      ? 'No more fragrance matches available.'
+      : 'No matching perfumes found in the database.',
   };
 }
 

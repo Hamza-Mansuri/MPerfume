@@ -1001,10 +1001,31 @@ export async function getProductSuggestions(req, res, next) {
   }
 }
 
+function parseMatchWindowParams(primary = {}, fallback = {}) {
+  const rawLimit = primary?.limit ?? fallback?.limit;
+  const parsedLimit = rawLimit !== undefined && rawLimit !== null && rawLimit !== '' ? Number.parseInt(rawLimit, 10) : 5;
+  const limit = Number.isFinite(parsedLimit) && parsedLimit >= 1 ? Math.min(50, parsedLimit) : 5;
+
+  const rawOffset = primary?.offset ?? fallback?.offset;
+  if (rawOffset !== undefined && rawOffset !== null && rawOffset !== '') {
+    const parsedOffset = Number.parseInt(rawOffset, 10);
+    return { limit, offset: Number.isFinite(parsedOffset) && parsedOffset >= 0 ? parsedOffset : 0 };
+  }
+
+  const rawPage = primary?.page ?? fallback?.page;
+  if (rawPage !== undefined && rawPage !== null && rawPage !== '') {
+    const parsedPage = Number.parseInt(rawPage, 10);
+    const safePage = Number.isFinite(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+    return { limit, offset: (safePage - 1) * limit };
+  }
+
+  return { limit, offset: 0 };
+}
+
 // GET /api/cno/:id/evaluations/:evaluationId/matches
 // GET /api/cno/:id/formulations/:formulationId/evaluations/:evaluationId/matches
 // GET /api/cno/:id/formulations/:formulationId/evaluation/:evaluationId/matches
-// Returns top 5 strongest matching benchmark perfumes strictly for the target formulation's profile
+// Returns strongest matching benchmark perfumes (default top 5, supports limit & offset) strictly for the target formulation's profile
 export async function getEvaluationMatches(req, res, next) {
   try {
     const { id, evaluationId } = req.params;
@@ -1135,7 +1156,8 @@ export async function getEvaluationMatches(req, res, next) {
       });
     }
 
-    const matchResult = await matchFragranceProfile(fragranceProfile, effectiveFamily, 5);
+    const { limit, offset } = parseMatchWindowParams(req.query);
+    const matchResult = await matchFragranceProfile(fragranceProfile, effectiveFamily, limit, offset);
 
     res.json({
       success: true,
@@ -1148,6 +1170,10 @@ export async function getEvaluationMatches(req, res, next) {
       trialNumber: trialNumberResolved,
       profile: fragranceProfile,
       matches: matchResult.matches,
+      total: matchResult.total,
+      limit: matchResult.limit,
+      offset: matchResult.offset,
+      hasMore: matchResult.hasMore,
       message: matchResult.message,
     });
   } catch (err) {
@@ -1246,7 +1272,8 @@ export async function getPreviewMatches(req, res, next) {
       });
     }
 
-    const matchResult = await matchFragranceProfile(sanitizedProfile, effectiveFamily, 5);
+    const { limit, offset } = parseMatchWindowParams(req.body, req.query);
+    const matchResult = await matchFragranceProfile(sanitizedProfile, effectiveFamily, limit, offset);
 
     res.json({
       success: true,
@@ -1258,6 +1285,10 @@ export async function getPreviewMatches(req, res, next) {
       serialNo: sample.serialNo,
       profile: sanitizedProfile,
       matches: matchResult.matches,
+      total: matchResult.total,
+      limit: matchResult.limit,
+      offset: matchResult.offset,
+      hasMore: matchResult.hasMore,
       message: matchResult.message,
     });
   } catch (err) {
