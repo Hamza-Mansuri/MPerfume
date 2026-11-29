@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import mongoose from 'mongoose';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import helmet from 'helmet';
@@ -37,7 +38,15 @@ app.use(cors({
 app.use(express.json({limit:'12mb'}));
 app.use(morgan(process.env.NODE_ENV==='production'?'combined':'dev'));
 app.use(rateLimit({windowMs:Number(process.env.RATE_LIMIT_WINDOW_MS||900000),limit:Number(process.env.RATE_LIMIT_MAX||10000),standardHeaders:true,legacyHeaders:false}));
-app.get('/api/health',(req,res)=>res.json({ok:true,service:'MP API'}));
+app.get('/api/health', (req, res) =>
+  res.json({
+    ok: true,
+    service: 'MP API',
+    env: process.env.NODE_ENV || 'development',
+    dbConnected: mongoose.connection.readyState === 1,
+    uptimeSeconds: Math.round(process.uptime()),
+  })
+);
 app.use('/api/auth',authRoutes); app.use('/api/products',productRoutes); app.use('/api/recommendations',recommendationRoutes); app.use('/api/cno',cnoRoutes); app.use('/api/perfumes',perfumeRoutes); app.use('/api/trials',trialRoutes); app.use('/api/appointments',appointmentRoutes); app.use('/api/fragrance-intelligence',fragranceIntelligenceRoutes);
 app.use((err,req,res,next)=>{console.error(err);res.status(err.status||500).json({message:process.env.NODE_ENV==='production'?'Something went wrong':err.message});});
 export default app;

@@ -2,6 +2,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, ArrowUpRight, ArrowRight, RotateCcw, Leaf, CheckCircle2, Info, X, FlaskConical } from 'lucide-react';
 import { demoProducts } from '../data/products.js';
+import { API_URL } from '../lib/api.js';
 
 const profiles = [
   { name: 'Bright & fresh', label: 'A clean first impression', terms: ['bergamot', 'lemon', 'citrus', 'vetiver', 'fresh'], icon: '✦' },
@@ -235,8 +236,7 @@ export default function ScentConcierge() {
 
     const timer = setTimeout(async () => {
       try {
-        const base = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' ? '/api' : 'http://localhost:5001/api');
-        const response = await fetch(base + '/recommendations/concierge', {
+        const response = await fetch(API_URL + '/recommendations/concierge', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ notes: chosen, mood, description: text }),

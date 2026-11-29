@@ -1,6 +1,18 @@
 import { demoProducts } from '../data/products.js';
 
-const API_URL = import.meta.env.VITE_API_URL || (typeof window !== 'undefined' ? '/api' : 'http://localhost:5001/api');
+/**
+ * Normalize VITE_API_URL so both `https://api.onrender.com` and
+ * `https://api.onrender.com/api/` resolve cleanly to `<origin>/api`.
+ */
+export function normalizeApiBaseUrl(rawUrl) {
+  const cleaned = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!cleaned) {
+    return typeof window !== 'undefined' ? '/api' : 'http://localhost:5001/api';
+  }
+  return /\/api$/i.test(cleaned) ? cleaned : `${cleaned}/api`;
+}
+
+export const API_URL = normalizeApiBaseUrl(import.meta.env?.VITE_API_URL);
 
 export async function searchProducts(query) {
   if (!query?.trim()) return demoProducts;
