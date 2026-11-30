@@ -165,7 +165,7 @@ export default function ArProductsPage() {
       <div className="ar-table-container">
         {/* Filter Bar */}
         <div className="ar-filter-bar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 260 }}>
+          <div className="ar-filter-primary" style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 260 }}>
             <div className="ar-search-box" style={{ flex: 1 }}>
               <Search size={16} className="ar-search-icon" />
               <input
@@ -475,6 +475,7 @@ export default function ArProductsPage() {
                   display: 'flex',
                   gap: 16,
                   alignItems: 'center',
+                  flexWrap: 'wrap',
                   padding: 16,
                   background: '#f8fafc',
                   borderRadius: 12,
@@ -484,9 +485,9 @@ export default function ArProductsPage() {
                 <img
                   src={selectedProduct.image}
                   alt={selectedProduct.name}
-                  style={{ width: 80, height: 80, borderRadius: 10, objectFit: 'cover' }}
+                  style={{ width: 80, height: 80, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }}
                 />
-                <div>
+                <div style={{ minWidth: 0, flex: '1 1 180px' }}>
                   <h4 style={{ margin: '0 0 4px', fontSize: 16, color: '#0f172a' }}>
                     {selectedProduct.name}
                   </h4>

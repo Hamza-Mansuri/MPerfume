@@ -361,12 +361,13 @@ export default function NewAppointmentModal({
       }}
     >
       <div
+        className="ar-modal ar-modal-sheet"
         style={{
           background: '#ffffff',
           borderRadius: '20px',
           maxWidth: '920px',
           width: '95%',
-          maxHeight: '90vh',
+          maxHeight: '90dvh',
           display: 'flex',
           flexDirection: 'column',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
@@ -376,6 +377,7 @@ export default function NewAppointmentModal({
       >
         {/* Header */}
         <div
+          className="ar-modal-header"
           style={{
             padding: '20px 28px',
             borderBottom: '1px solid #e5e7eb',
@@ -424,7 +426,7 @@ export default function NewAppointmentModal({
         </div>
 
         {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} style={{ overflowY: 'auto', padding: '24px 28px', flex: 1 }}>
+        <form onSubmit={handleSubmit} className="ar-modal-body" style={{ overflowY: 'auto', padding: '24px 28px', flex: 1 }}>
           {error && (
             <div
               style={{
@@ -464,7 +466,7 @@ export default function NewAppointmentModal({
               <span>Supplier & Counterparty Information</span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px' }}>
               {/* Supplier Name with Autocomplete */}
               <div style={{ position: 'relative' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#4b5563', marginBottom: '5px' }}>
@@ -778,7 +780,7 @@ export default function NewAppointmentModal({
             </div>
 
             {/* Custom Themed Dropdowns: Priority & Category - 2 Column Layout */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px' }}>
               <div>
                 <ThemedSelect
                   label="Priority Level"
@@ -963,12 +965,14 @@ export default function NewAppointmentModal({
 
           {/* Footer Actions */}
           <div
+            className="ar-modal-footer"
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-end',
               gap: '12px',
-              paddingTop: '16px',
+              padding: '16px 0 0',
+              background: 'transparent',
               borderTop: '1px solid #e5e7eb',
             }}
           >

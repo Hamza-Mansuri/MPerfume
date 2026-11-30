@@ -149,6 +149,7 @@ export default function ThemedTimePicker({
       {/* Popover Time Selector */}
       {isOpen && (
         <div
+          className="ar-timepicker-popover"
           style={{
             position: 'absolute',
             top: 'calc(100% + 6px)',
@@ -159,6 +160,7 @@ export default function ThemedTimePicker({
             border: '1px solid #e5e7eb',
             boxShadow: '0 16px 36px -6px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.04)',
             width: '320px',
+            maxWidth: 'calc(100vw - 32px)',
             padding: '16px',
             boxSizing: 'border-box',
             animation: 'fadeIn 0.12s ease-out',

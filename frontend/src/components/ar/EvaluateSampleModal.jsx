@@ -1321,12 +1321,12 @@ export default function EvaluateSampleModal({
   return (
     <div className="ar-modal-backdrop" onClick={onClose}>
       <div
-        className="ar-modal"
+        className="ar-modal ar-modal-sheet"
         style={{
           width: '94vw',
           maxWidth: 1120,
-          height: '92vh',
-          maxHeight: '92vh',
+          height: '92dvh',
+          maxHeight: '92dvh',
           display: 'flex',
           flexDirection: 'column',
           padding: 0,
@@ -1816,7 +1816,7 @@ export default function EvaluateSampleModal({
                   <input
                     type="text"
                     className="ar-input"
-                    style={{ fontSize: 12.5, padding: '5px 10px', height: 32 }}
+                    style={{ fontSize: 12.5, padding: '5px 10px' }}
                     placeholder="Add top note..."
                     value={tabState.inputTopNote}
                     onChange={(e) => patchTabState(activeFormId, { inputTopNote: e.target.value })}
@@ -1830,7 +1830,7 @@ export default function EvaluateSampleModal({
                   <button
                     type="button"
                     className="ar-btn-secondary"
-                    style={{ padding: '0 10px', height: 32, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
+                    style={{ padding: '0 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
                     onClick={() => handleAddChip('topNotes', 'inputTopNote', tabState.inputTopNote)}
                   >
                     + Add
@@ -1879,7 +1879,7 @@ export default function EvaluateSampleModal({
                   <input
                     type="text"
                     className="ar-input"
-                    style={{ fontSize: 12.5, padding: '5px 10px', height: 32 }}
+                    style={{ fontSize: 12.5, padding: '5px 10px' }}
                     placeholder="Add heart note..."
                     value={tabState.inputHeartNote}
                     onChange={(e) => patchTabState(activeFormId, { inputHeartNote: e.target.value })}
@@ -1893,7 +1893,7 @@ export default function EvaluateSampleModal({
                   <button
                     type="button"
                     className="ar-btn-secondary"
-                    style={{ padding: '0 10px', height: 32, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
+                    style={{ padding: '0 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
                     onClick={() => handleAddChip('heartNotes', 'inputHeartNote', tabState.inputHeartNote)}
                   >
                     + Add
@@ -1942,7 +1942,7 @@ export default function EvaluateSampleModal({
                   <input
                     type="text"
                     className="ar-input"
-                    style={{ fontSize: 12.5, padding: '5px 10px', height: 32 }}
+                    style={{ fontSize: 12.5, padding: '5px 10px' }}
                     placeholder="Add base note..."
                     value={tabState.inputBaseNote}
                     onChange={(e) => patchTabState(activeFormId, { inputBaseNote: e.target.value })}
@@ -1956,7 +1956,7 @@ export default function EvaluateSampleModal({
                   <button
                     type="button"
                     className="ar-btn-secondary"
-                    style={{ padding: '0 10px', height: 32, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
+                    style={{ padding: '0 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
                     onClick={() => handleAddChip('baseNotes', 'inputBaseNote', tabState.inputBaseNote)}
                   >
                     + Add
@@ -2005,7 +2005,7 @@ export default function EvaluateSampleModal({
                   <input
                     type="text"
                     className="ar-input"
-                    style={{ fontSize: 12.5, padding: '5px 10px', height: 32 }}
+                    style={{ fontSize: 12.5, padding: '5px 10px' }}
                     placeholder="Add accord..."
                     value={tabState.inputAccord}
                     onChange={(e) => patchTabState(activeFormId, { inputAccord: e.target.value })}
@@ -2019,7 +2019,7 @@ export default function EvaluateSampleModal({
                   <button
                     type="button"
                     className="ar-btn-secondary"
-                    style={{ padding: '0 10px', height: 32, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
+                    style={{ padding: '0 10px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' }}
                     onClick={() => handleAddChip('accords', 'inputAccord', tabState.inputAccord)}
                   >
                     + Add
@@ -2572,6 +2572,7 @@ export default function EvaluateSampleModal({
 
         {/* ==================== MODAL FOOTER ==================== */}
         <div
+          className="ar-modal-footer"
           style={{
             padding: '0.9rem 1.5rem',
             background: '#f8fafc',

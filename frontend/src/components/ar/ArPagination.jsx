@@ -77,6 +77,7 @@ export default function ArPagination({
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <button
             type="button"
+            className="ar-pagination-btn"
             disabled={currentPage === 1}
             onClick={() => onPageChange(Math.max(1, currentPage - 1))}
             style={{
@@ -127,6 +128,7 @@ export default function ArPagination({
                 <button
                   key={`page_${p}`}
                   type="button"
+                  className="ar-pagination-btn"
                   onClick={() => onPageChange(p)}
                   style={{
                     height: '34px',
@@ -151,6 +153,7 @@ export default function ArPagination({
 
           <button
             type="button"
+            className="ar-pagination-btn"
             disabled={currentPage === totalPages}
             onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
             style={{

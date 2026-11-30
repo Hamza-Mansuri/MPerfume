@@ -167,10 +167,11 @@ export default function ArSelect({
         flexDirection: 'column',
         width: width === '100%' ? '100%' : 'auto',
         minWidth,
+        maxWidth: '100%',
         position: 'relative',
         ...style,
       }}
-      className={className}
+      className={`ar-select-wrap ${className}`.trim()}
     >
       {label && (
         <label
@@ -191,6 +192,7 @@ export default function ArSelect({
         type="button"
         disabled={disabled}
         onClick={handleToggle}
+        className="ar-select-trigger"
         style={{
           width: '100%',
           height: '38px',
@@ -292,8 +294,8 @@ export default function ArSelect({
                   onKeyDown={(e) => e.stopPropagation()}
                   style={{
                     width: '100%',
-                    height: '32px',
-                    fontSize: '12px',
+                    minHeight: '36px',
+                    fontSize: '14px',
                     paddingLeft: '30px',
                     paddingRight: '10px',
                     border: '1px solid #cbd5e1',

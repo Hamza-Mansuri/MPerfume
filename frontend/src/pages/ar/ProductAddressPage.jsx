@@ -255,7 +255,7 @@ export default function ProductAddressPage() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))',
           gap: '1.25rem',
           marginBottom: '2rem',
         }}
@@ -334,7 +334,7 @@ export default function ProductAddressPage() {
               </div>
 
               {/* Rack, Shelf, Box in 3 Columns */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+              <div className="ar-grid-3" style={{ gap: 8 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#475569', marginBottom: 3 }}>
                     Rack No:
@@ -428,7 +428,7 @@ export default function ProductAddressPage() {
               border: '1px solid var(--ar-border)',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
               <div>
                 <small style={{ color: '#64748b', fontSize: 11, fontWeight: 800, textTransform: 'uppercase' }}>
                   ACTIVE PRODUCT DOSSIER
@@ -538,14 +538,14 @@ export default function ProductAddressPage() {
           </div>
 
           {/* Quick Filters */}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', width: '100%' }}>
             {/* Search */}
-            <div style={{ position: 'relative' }}>
+            <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0 }}>
               <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
               <input
                 type="text"
                 className="ar-input"
-                style={{ paddingLeft: '30px', height: '34px', fontSize: '12px', width: '200px' }}
+                style={{ paddingLeft: '30px', fontSize: '12.5px', width: '100%' }}
                 placeholder="Search perfume or code..."
                 value={directorySearch}
                 onChange={(e) => {
@@ -563,7 +563,7 @@ export default function ProductAddressPage() {
                 setDirectoryZone(e.target.value);
                 setCurrentPage(1);
               }}
-              style={{ height: '34px', fontSize: '12px' }}
+              style={{ fontSize: '12.5px', flex: '1 1 140px', width: 'auto', minWidth: 0 }}
             >
               <option value="All">All Zones</option>
               {SHOP_ZONES.map((z) => (
@@ -581,7 +581,7 @@ export default function ProductAddressPage() {
                 setStatusFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              style={{ height: '34px', fontSize: '12px' }}
+              style={{ fontSize: '12.5px', flex: '1 1 140px', width: 'auto', minWidth: 0 }}
             >
               <option value="All">All Locations</option>
               <option value="custom">Custom Relocated</option>

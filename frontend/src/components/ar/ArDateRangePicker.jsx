@@ -322,16 +322,20 @@ export default function ArDateRangePicker({
   }
 
   return (
-    <div style={{ position: 'relative', display: 'inline-flex', ...style }}>
+    <div style={{ position: 'relative', display: 'inline-flex', maxWidth: '100%', ...style }}>
       {/* Trigger Button */}
       <div
         role="button"
         tabIndex={0}
+        className="ar-datepicker-trigger"
         onClick={toggleModal}
         style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: '8px',
+          width: '100%',
+          maxWidth: '100%',
+          minWidth: 0,
           height: '38px',
           padding: '0 12px',
           backgroundColor: '#ffffff',
@@ -356,7 +360,7 @@ export default function ArDateRangePicker({
             flexShrink: 0,
           }}
         />
-        <span>{formatButtonLabel()}</span>
+        <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', flex: 1 }}>{formatButtonLabel()}</span>
 
         {selectedRange && (
           <button
@@ -396,6 +400,7 @@ export default function ArDateRangePicker({
       {isOpen &&
         createPortal(
           <div
+            className="ar-modal-backdrop"
             onClick={(e) => {
               if (e.target === e.currentTarget) setIsOpen(false);
             }}
@@ -412,6 +417,7 @@ export default function ArDateRangePicker({
             }}
           >
             <div
+              className="ar-datepicker-modal"
               style={{
                 backgroundColor: '#ffffff',
                 borderRadius: '16px',
@@ -419,6 +425,7 @@ export default function ArDateRangePicker({
                 border: '1px solid #e2e8f0',
                 width: '660px',
                 maxWidth: '96vw',
+                maxHeight: '92dvh',
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -493,6 +500,7 @@ export default function ArDateRangePicker({
                     <button
                       key={idx}
                       type="button"
+                      className="ar-datepicker-preset-btn"
                       onClick={p.action}
                       style={{
                         width: '100%',
@@ -545,7 +553,7 @@ export default function ArDateRangePicker({
                   }}
                 >
                   {/* Start Date & End Date Boxes */}
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <div className="ar-datepicker-summary-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                     <div
                       style={{
                         border: '1px solid #cbd5e1',
@@ -782,6 +790,7 @@ export default function ArDateRangePicker({
 
               {/* Footer */}
               <div
+                className="ar-modal-footer"
                 style={{
                   display: 'flex',
                   alignItems: 'center',

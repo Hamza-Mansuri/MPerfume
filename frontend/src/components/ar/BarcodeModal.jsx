@@ -213,9 +213,8 @@ export default function BarcodeModal({ product, onClose }) {
               </strong>
             </div>
             <div
+              className="ar-responsive-4"
               style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
                 gap: 6,
                 textAlign: 'center',
               }}

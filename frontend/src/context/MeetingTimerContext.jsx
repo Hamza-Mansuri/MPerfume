@@ -344,8 +344,8 @@ export function MeetingTimerProvider({ children }) {
           className={`ar-meeting-float-widget theme-${timerTheme}`}
           style={{
             position: 'fixed',
-            bottom: '24px',
-            right: '24px',
+            bottom: 'max(16px, env(safe-area-inset-bottom))',
+            right: '16px',
             zIndex: 9990,
             background: '#ffffff',
             borderRadius: '16px',
@@ -354,7 +354,7 @@ export function MeetingTimerProvider({ children }) {
               timerTheme === 'red' ? '#ef4444' : timerTheme === 'orange' ? '#f59e0b' : '#8cb324'
             }`,
             width: isMinimized ? 'auto' : '330px',
-            maxWidth: 'calc(100vw - 32px)',
+            maxWidth: 'calc(100vw - 24px)',
             transition: 'all 0.25s ease',
             fontFamily: 'inherit',
           }}
@@ -621,12 +621,15 @@ export function MeetingTimerProvider({ children }) {
           }}
         >
           <div
+            className="ar-modal"
             style={{
               background: '#ffffff',
               borderRadius: '20px',
               maxWidth: '460px',
               width: '100%',
-              padding: '28px',
+              maxHeight: 'calc(100dvh - 24px)',
+              overflowY: 'auto',
+              padding: '24px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.3)',
               borderTop: '6px solid #8cb324',
               fontFamily: 'inherit',
@@ -670,14 +673,13 @@ export function MeetingTimerProvider({ children }) {
 
             {/* Meeting Chronometry Snapshot */}
             <div
+              className="ar-responsive-3"
               style={{
                 background: '#fafbf7',
                 border: '1px solid #e5e7eb',
                 borderRadius: '12px',
                 padding: '14px',
                 marginBottom: '22px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, 1fr)',
                 gap: '8px',
                 textAlign: 'center',
               }}
@@ -717,7 +719,7 @@ export function MeetingTimerProvider({ children }) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
               <button
                 type="button"
                 onClick={() => setIsConfirmEndOpen(false)}
@@ -777,12 +779,15 @@ export function MeetingTimerProvider({ children }) {
           }}
         >
           <div
+            className="ar-modal"
             style={{
               background: '#ffffff',
               borderRadius: '20px',
               maxWidth: '480px',
               width: '100%',
-              padding: '28px',
+              maxHeight: 'calc(100dvh - 24px)',
+              overflowY: 'auto',
+              padding: '24px',
               boxShadow: '0 25px 50px -12px rgba(220, 38, 38, 0.35)',
               borderTop: '8px solid #dc2626',
               fontFamily: 'inherit',
@@ -919,12 +924,15 @@ export function MeetingTimerProvider({ children }) {
           }}
         >
           <div
+            className="ar-modal"
             style={{
               background: '#ffffff',
               borderRadius: '20px',
               maxWidth: '440px',
               width: '100%',
-              padding: '24px 28px',
+              maxHeight: 'calc(100dvh - 24px)',
+              overflowY: 'auto',
+              padding: '22px 24px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.2)',
               borderTop: '6px solid #8cb324',
               textAlign: 'center',

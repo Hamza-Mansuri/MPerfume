@@ -512,6 +512,7 @@ export default function TrialsPage() {
           display: 'flex',
           alignItems: 'center',
           gap: 12,
+          flexWrap: 'wrap',
           borderBottom: '2px solid #e2e8f0',
           marginBottom: 20,
           background: '#ffffff',
@@ -595,7 +596,7 @@ export default function TrialsPage() {
         <div className="ar-table-container">
           {/* Search & Filter Bar */}
           <div className="ar-filter-bar">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 260 }}>
+            <div className="ar-filter-primary" style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 260 }}>
               <div className="ar-search-box" style={{ flex: 1 }}>
                 <Search size={16} className="ar-search-icon" />
                 <input
@@ -748,7 +749,7 @@ export default function TrialsPage() {
 
                         {/* Application Spots & Formulation Samples */}
                         <td>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 260 }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 220 }}>
                             {apps.map((app, i) => {
                               const s = app.sampleSnapshot || {};
                               const posShort = app.position
@@ -1004,7 +1005,7 @@ export default function TrialsPage() {
         <div className="ar-table-container">
           {/* Decision Filters Bar */}
           <div className="ar-filter-bar">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 260 }}>
+            <div className="ar-filter-primary" style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 260 }}>
               <div className="ar-search-box" style={{ flex: 1 }}>
                 <Search size={16} className="ar-search-icon" />
                 <input

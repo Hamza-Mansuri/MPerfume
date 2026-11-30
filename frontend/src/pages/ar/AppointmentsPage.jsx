@@ -294,7 +294,7 @@ export default function AppointmentsPage() {
   };
 
   return (
-    <div className="ar-appointments-dashboard" style={{ padding: '24px 32px', maxWidth: '1440px', margin: '0 auto' }}>
+    <div className="ar-appointments-dashboard" style={{ maxWidth: '1440px', margin: '0 auto' }}>
       {/* Top Header */}
       <div
         style={{
@@ -336,7 +336,7 @@ export default function AppointmentsPage() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={fetchAppointments}
@@ -596,7 +596,7 @@ export default function AppointmentsPage() {
         }}
       >
         {/* Left: Search input */}
-        <div style={{ position: 'relative', minWidth: '280px', flex: '1 1 auto' }}>
+        <div style={{ position: 'relative', minWidth: 0, flex: '1 1 240px' }}>
           <Search
             size={16}
             style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }}
@@ -732,8 +732,8 @@ export default function AppointmentsPage() {
             overflow: 'hidden',
           }}
         >
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
+          <div className="ar-table-scroll">
+            <table className="ar-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
               <thead>
                 <tr style={{ background: '#fafbf7', borderBottom: '1px solid #e5e7eb', color: '#6b7280' }}>
                   <th style={{ padding: '12px 18px', fontWeight: 700, fontSize: '11px', letterSpacing: '0.05em' }}>
@@ -1116,7 +1116,7 @@ export default function AppointmentsPage() {
             }}
           >
             {/* Title & Navigation */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: '#111827' }}>
                 {calendarTitle}
               </h3>
@@ -1211,7 +1211,8 @@ export default function AppointmentsPage() {
 
           {/* Month Submode */}
           {calendarSubMode === 'month' && (
-            <div>
+            <div className="ar-table-scroll">
+              <div style={{ minWidth: '680px' }}>
               {/* Day Name Header Row */}
               <div
                 style={{
@@ -1354,6 +1355,7 @@ export default function AppointmentsPage() {
                   );
                 })}
               </div>
+              </div>
             </div>
           )}
 
@@ -1367,7 +1369,7 @@ export default function AppointmentsPage() {
               <p style={{ margin: '0 0 16px', fontSize: '13px', color: '#6b7280' }}>
                 Showing scheduled appointments for this time range.
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px', textAlign: 'left' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap: '14px', textAlign: 'left' }}>
                 {appointments.map((apt) => (
                   <div
                     key={apt._id}
@@ -1467,12 +1469,15 @@ export default function AppointmentsPage() {
           }}
         >
           <div
+            className="ar-modal"
             style={{
               background: '#ffffff',
               borderRadius: '20px',
               maxWidth: '440px',
               width: '100%',
-              padding: '26px',
+              maxHeight: 'calc(100dvh - 24px)',
+              overflowY: 'auto',
+              padding: '22px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
               borderTop: '6px solid #ef4444',
               fontFamily: 'inherit',
@@ -1571,12 +1576,15 @@ export default function AppointmentsPage() {
           }}
         >
           <div
+            className="ar-modal"
             style={{
               background: '#ffffff',
               borderRadius: '20px',
               maxWidth: '460px',
               width: '100%',
-              padding: '26px',
+              maxHeight: 'calc(100dvh - 24px)',
+              overflowY: 'auto',
+              padding: '22px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
               borderTop: '6px solid #f59e0b',
               fontFamily: 'inherit',

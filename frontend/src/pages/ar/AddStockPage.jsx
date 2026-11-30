@@ -1070,7 +1070,9 @@ export default function AddStockPage() {
           style={{
             position: 'fixed',
             top: 24,
-            right: 24,
+            right: 16,
+            left: 'auto',
+            maxWidth: 'calc(100vw - 32px)',
             zIndex: 100,
             background: '#1e293b',
             color: '#f8fafc',
@@ -1417,7 +1419,7 @@ export default function AddStockPage() {
             </div>
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); handleStageOrUpdateButton(); }} className="ar-card-body" style={{ padding: '1.75rem' }}>
+          <form onSubmit={(e) => { e.preventDefault(); handleStageOrUpdateButton(); }} className="ar-card-body">
             {/* ========================================================================= */}
             {/* SECTION 01: STOCK BATCH & COMMERCIAL ORIGIN */}
             {/* ========================================================================= */}
@@ -1680,7 +1682,7 @@ export default function AddStockPage() {
 
               {/* Warehouse / Physical Location Section (Direct MongoDB CnoSample.location) */}
               <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid #e2e8f0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, marginBottom: '12px' }}>
                   <h4 style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ar-text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Building2 size={16} style={{ color: 'var(--ar-green)' }} />
                     <span>Physical Warehouse Location</span>
@@ -1955,7 +1957,7 @@ export default function AddStockPage() {
 
                 {/* COMPACT APPLICABLE PRODUCT FORMATS (SMALL BADGES + CHECKBOXES) */}
                 <div className="ar-field">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
                     <label className="ar-label" style={{ margin: 0 }}>
                       <span>Applicable Product Formats</span>
                       <small style={{ color: 'var(--ar-text-muted)' }}>Multi-select craft uses</small>
@@ -2030,7 +2032,7 @@ export default function AddStockPage() {
 
               {/* Main Accords (Colored Tags) */}
               <div className="ar-field" style={{ marginBottom: '20px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
                   <label className="ar-label" style={{ margin: 0 }}>
                     <span>Main Accords</span>
                     <small style={{ color: 'var(--ar-text-muted)' }}>Fragrantica-styled olfactory accords</small>
@@ -2072,11 +2074,11 @@ export default function AddStockPage() {
 
                 {/* Custom Accord Input & Quick Accord Chips */}
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', gap: 6, minWidth: '220px' }}>
+                  <div style={{ display: 'flex', gap: 6, flex: '1 1 200px', minWidth: 0 }}>
                     <input
                       type="text"
                       className="ar-input"
-                      style={{ height: 34, fontSize: 12.5 }}
+                      style={{ fontSize: 13 }}
                       placeholder="Add custom accord..."
                       value={customAccordInput}
                       onChange={(e) => setCustomAccordInput(e.target.value)}
@@ -2160,7 +2162,7 @@ export default function AddStockPage() {
                     <input
                       type="text"
                       className="ar-input"
-                      style={{ height: 32, fontSize: 12 }}
+                      style={{ fontSize: 13 }}
                       placeholder="Add top note..."
                       value={newTopInput}
                       onChange={(e) => setNewTopInput(e.target.value)}
@@ -2175,7 +2177,7 @@ export default function AddStockPage() {
                     <button
                       type="button"
                       className="ar-btn-secondary"
-                      style={{ padding: '0 8px', height: 32 }}
+                      style={{ padding: '0 10px' }}
                       onClick={() => {
                         addNoteTag(setTopNotes, newTopInput, topNotes);
                         setNewTopInput('');
@@ -2218,7 +2220,7 @@ export default function AddStockPage() {
                     <input
                       type="text"
                       className="ar-input"
-                      style={{ height: 32, fontSize: 12 }}
+                      style={{ fontSize: 13 }}
                       placeholder="Add heart note..."
                       value={newHeartInput}
                       onChange={(e) => setNewHeartInput(e.target.value)}
@@ -2233,7 +2235,7 @@ export default function AddStockPage() {
                     <button
                       type="button"
                       className="ar-btn-secondary"
-                      style={{ padding: '0 8px', height: 32 }}
+                      style={{ padding: '0 10px' }}
                       onClick={() => {
                         addNoteTag(setHeartNotes, newHeartInput, heartNotes);
                         setNewHeartInput('');
@@ -2276,7 +2278,7 @@ export default function AddStockPage() {
                     <input
                       type="text"
                       className="ar-input"
-                      style={{ height: 32, fontSize: 12 }}
+                      style={{ fontSize: 13 }}
                       placeholder="Add base note..."
                       value={newBaseInput}
                       onChange={(e) => setNewBaseInput(e.target.value)}
@@ -2291,7 +2293,7 @@ export default function AddStockPage() {
                     <button
                       type="button"
                       className="ar-btn-secondary"
-                      style={{ padding: '0 8px', height: 32 }}
+                      style={{ padding: '0 10px' }}
                       onClick={() => {
                         addNoteTag(setBaseNotes, newBaseInput, baseNotes);
                         setNewBaseInput('');
@@ -2343,7 +2345,7 @@ export default function AddStockPage() {
               </button>
 
               {/* Action buttons on right */}
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                 {editingStageId && (
                   <button
                     type="button"
@@ -2611,7 +2613,7 @@ export default function AddStockPage() {
             </div>
 
             <div className="ar-modal-body" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px 16px', marginBottom: 16 }}>
+              <div className="ar-responsive-2" style={{ gap: '10px 16px', marginBottom: 16 }}>
                 <div>
                   <small style={{ color: '#64748b', fontSize: 11, textTransform: 'uppercase', fontWeight: 700 }}>Inspiration</small>
                   <p style={{ margin: '2px 0 0', fontWeight: 600, color: '#1e293b' }}>{previewItem.inspiration || '—'}</p>

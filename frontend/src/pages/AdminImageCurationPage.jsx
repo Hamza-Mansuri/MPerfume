@@ -624,6 +624,7 @@ export default function AdminImageCurationPage() {
               return (
                 <div
                   key={p._id}
+                  className="mp-curation-row"
                   style={{
                     background: '#ffffff',
                     border: '1px solid #eadfd1',
@@ -757,7 +758,7 @@ export default function AdminImageCurationPage() {
               <h3 style={{ margin: 0, fontSize: 18, color: '#1a140e' }}>Image Governance Review</h3>
               <button type="button" onClick={() => setReviewTarget(null)} style={{ background: 'none', border: 'none', fontSize: 18, cursor: 'pointer' }}>✕</button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 12.5, background: '#faf7f2', padding: 14, borderRadius: 12, marginBottom: 14 }}>
+            <div className="mp-admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 12.5, background: '#faf7f2', padding: 14, borderRadius: 12, marginBottom: 14 }}>
               <div><strong>Brand:</strong> {reviewTarget.brand}</div>
               <div><strong>Name:</strong> {reviewTarget.name}</div>
               <div><strong>Gender:</strong> {reviewTarget.gender}</div>
@@ -851,23 +852,23 @@ export default function AdminImageCurationPage() {
                     </button>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 16, alignItems: 'start' }}>
+                  <div className="mp-admin-wiki-grid" style={{ display: 'grid', gridTemplateColumns: '160px 1fr', gap: 16, alignItems: 'start' }}>
                     <img
                       src={selectedCandidate.thumbnailUrl}
                       alt={selectedCandidate.title}
                       style={{ width: 160, height: 160, objectFit: 'contain', background: '#fff', border: '1px solid #e2d7c5', borderRadius: 10, padding: 8 }}
                     />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5, minWidth: 0 }}>
                       <div><strong>File:</strong> {selectedCandidate.title}</div>
                       <div><strong>License:</strong> {selectedCandidate.license} ({selectedCandidate.normalizedLicense})</div>
                       <div><strong>Dimensions:</strong> {selectedCandidate.width} × {selectedCandidate.height}px</div>
                       <div><strong>Author:</strong> {selectedCandidate.author}</div>
                       <div>
                         <strong>Source Page:</strong>{' '}
-                        <a href={selectedCandidate.sourcePageUrl} target="_blank" rel="noopener noreferrer">{selectedCandidate.sourcePageUrl}</a>
+                        <a href={selectedCandidate.sourcePageUrl} target="_blank" rel="noopener noreferrer" style={{ overflowWrap: 'anywhere' }}>{selectedCandidate.sourcePageUrl}</a>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 6 }}>
+                      <div className="mp-admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 6 }}>
                         <div>
                           <label style={{ display: 'block', fontSize: 11, fontWeight: 700 }}>Confirm Brand *</label>
                           <input value={wikiConfirmBrand} onChange={(e) => setWikiConfirmBrand(e.target.value)} style={{ width: '100%', padding: '7px 10px', borderRadius: 7, border: '1px solid #ddd2c4' }} />
@@ -1005,7 +1006,7 @@ export default function AdminImageCurationPage() {
                 )}
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="mp-admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, marginBottom: 4 }}>Source Type *</label>
                   <select value={uploadSource} onChange={(e) => setUploadSource(e.target.value)} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #ddd2c4' }}>
@@ -1027,7 +1028,7 @@ export default function AdminImageCurationPage() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="mp-admin-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
                   <label style={{ display: 'block', fontSize: 11.5, fontWeight: 700, marginBottom: 4 }}>Confirm Exact Brand *</label>
                   <input value={uploadConfirmBrand} onChange={(e) => setUploadConfirmBrand(e.target.value)} style={{ width: '100%', padding: 8, borderRadius: 8, border: '1px solid #ddd2c4' }} />

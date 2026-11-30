@@ -527,7 +527,7 @@ export default function ViewStockPage() {
       <div className="ar-table-container">
         {/* Search & Filter Bar */}
         <div className="ar-filter-bar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 260 }}>
+          <div className="ar-filter-primary" style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 260 }}>
             <div className="ar-search-box" style={{ flex: 1 }}>
               <Search size={16} className="ar-search-icon" />
               <input
@@ -604,41 +604,43 @@ export default function ViewStockPage() {
               placeholder="Filter by Date Range"
             />
 
-            {/* Clear All Filters Button */}
-            {isFiltered && (
+            {/* Clear All Filters + Sample Count + Refresh */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+              {isFiltered && (
+                <button
+                  type="button"
+                  className="ar-btn-secondary"
+                  onClick={handleClearFilters}
+                  style={{
+                    padding: '7px 11px',
+                    fontSize: 12,
+                    color: '#e11d48',
+                    borderColor: '#fecdd3',
+                    background: '#fff1f2',
+                  }}
+                  title="Reset all active filters"
+                >
+                  <X size={13} />
+                  <span>Clear</span>
+                </button>
+              )}
+
+              {/* Filter count indicator */}
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ar-text-muted)', whiteSpace: 'nowrap' }}>
+                {filteredSamples.length} {filteredSamples.length === 1 ? 'sample' : 'samples'}
+              </span>
+
+              {/* Refresh Button */}
               <button
                 type="button"
                 className="ar-btn-secondary"
-                onClick={handleClearFilters}
-                style={{
-                  padding: '7px 11px',
-                  fontSize: 12,
-                  color: '#e11d48',
-                  borderColor: '#fecdd3',
-                  background: '#fff1f2',
-                }}
-                title="Reset all active filters"
+                onClick={loadSamples}
+                title="Refresh Registry from Atlas"
+                style={{ padding: '8px 12px' }}
               >
-                <X size={13} />
-                <span>Clear</span>
+                <RotateCw size={15} />
               </button>
-            )}
-
-            {/* Filter count indicator */}
-            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ar-text-muted)', whiteSpace: 'nowrap' }}>
-              {filteredSamples.length} {filteredSamples.length === 1 ? 'sample' : 'samples'}
-            </span>
-
-            {/* Refresh Button */}
-            <button
-              type="button"
-              className="ar-btn-secondary"
-              onClick={loadSamples}
-              title="Refresh Registry from Atlas"
-              style={{ padding: '8px 12px' }}
-            >
-              <RotateCw size={15} />
-            </button>
+            </div>
           </div>
         </div>
 
@@ -1651,7 +1653,7 @@ export default function ViewStockPage() {
                             gap: 8,
                           }}
                         >
-                          <div style={{ flex: 1, minWidth: 260 }}>
+                          <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                               <strong style={{ fontSize: 13, color: '#1e293b' }}>
                                 Trial #{ev.trialNumber || i + 1}

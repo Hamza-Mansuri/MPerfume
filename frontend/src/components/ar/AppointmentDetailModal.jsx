@@ -131,12 +131,13 @@ export default function AppointmentDetailModal({
       }}
     >
       <div
+        className="ar-modal ar-modal-sheet"
         style={{
           background: '#ffffff',
           borderRadius: '20px',
           maxWidth: '680px',
           width: '100%',
-          maxHeight: '92vh',
+          maxHeight: '92dvh',
           display: 'flex',
           flexDirection: 'column',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
@@ -146,12 +147,15 @@ export default function AppointmentDetailModal({
       >
         {/* Header */}
         <div
+          className="ar-modal-header"
           style={{
             padding: '20px 28px',
             borderBottom: '1px solid #e5e7eb',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 10,
             background: '#fafbf7',
           }}
         >
@@ -241,6 +245,8 @@ export default function AppointmentDetailModal({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 12,
               }}
             >
               <div>
@@ -275,7 +281,7 @@ export default function AppointmentDetailModal({
                     : ''}
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   onClick={() => snoozeMeeting(5)}
@@ -619,6 +625,7 @@ export default function AppointmentDetailModal({
 
         {/* Footer Actions */}
         <div
+          className="ar-modal-footer"
           style={{
             padding: '16px 28px',
             borderTop: '1px solid #e5e7eb',
@@ -663,7 +670,7 @@ export default function AppointmentDetailModal({
           </div>
 
           {/* Right Action buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {appointment.status !== 'COMPLETED' && (
               <button
                 type="button"
@@ -691,18 +698,19 @@ export default function AppointmentDetailModal({
               appointment.status !== 'COMPLETED' &&
               (!appointment.meeting?.status || appointment.meeting?.status === 'NOT_STARTED') && (
                 showCancelPrompt ? (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', width: '100%' }}>
                     <input
                       type="text"
                       placeholder="Cancellation reason (optional)"
                       value={cancelReasonText}
                       onChange={(e) => setCancelReasonText(e.target.value)}
                       style={{
-                        padding: '6px 10px',
+                        padding: '8px 10px',
                         borderRadius: '6px',
                         border: '1px solid #d1d5db',
-                        fontSize: '12px',
-                        width: '200px',
+                        fontSize: '13px',
+                        flex: '1 1 160px',
+                        minWidth: 0,
                       }}
                     />
                     <button

@@ -390,9 +390,8 @@ export default function BarcodeScannerModal({
                   </strong>
                 </div>
                 <div
+                  className="ar-responsive-4"
                   style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(4, 1fr)',
                     gap: 8,
                     textAlign: 'center',
                   }}
@@ -537,11 +536,11 @@ export default function BarcodeScannerModal({
             >
               ⌨️ Or Enter Barcode / Code Manually (or use USB Gun):
             </label>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <input
                 type="text"
                 className="ar-input"
-                style={{ height: '38px', fontSize: '13px' }}
+                style={{ fontSize: '13px', flex: '1 1 180px', minWidth: 0 }}
                 placeholder="e.g. GIV-OUD-901, FIR-RSM-202, or MP-..."
                 value={manualInput}
                 onChange={(e) => setManualInput(e.target.value)}
@@ -549,7 +548,7 @@ export default function BarcodeScannerModal({
               <button
                 type="submit"
                 className="ar-btn-primary"
-                style={{ height: '38px', padding: '0 16px', fontSize: '13px', whiteSpace: 'nowrap' }}
+                style={{ padding: '0 16px', fontSize: '13px', whiteSpace: 'nowrap' }}
               >
                 Lookup
               </button>

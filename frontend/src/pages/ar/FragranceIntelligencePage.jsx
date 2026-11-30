@@ -686,11 +686,11 @@ export default function FragranceIntelligencePage() {
                   )}
                 </div>
 
-                <div style={{ minWidth: 220, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}>
+                <div style={{ minWidth: 0, flex: '1 1 200px', display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
                   <div style={{ fontSize: 11, color: 'var(--ar-text-sub)', textTransform: 'uppercase', fontWeight: 700 }}>
                     Applicable Formats
                   </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'flex-end' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {(frag.recommendedFormats?.length
                       ? frag.recommendedFormats
                       : analytics.productTypes || []
@@ -851,8 +851,8 @@ export default function FragranceIntelligencePage() {
             </div>
 
             {/* Used In Products / Formulations Table */}
-            <div className="ar-card" style={{ padding: 22 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div className="ar-card" style={{ padding: 20 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
                 <h2 style={{ margin: 0, fontSize: 17 }}>
                   Used In Products &amp; Formulations ({usages.length})
                 </h2>
@@ -951,7 +951,7 @@ export default function FragranceIntelligencePage() {
             </div>
 
             {/* Related Samples & Suppliers + Timeline */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: 18 }}>
               <div className="ar-card" style={{ padding: 22 }}>
                 <h2 style={{ margin: '0 0 12px', fontSize: 16 }}>
                   Related CNO Samples &amp; Suppliers
@@ -1094,7 +1094,7 @@ export default function FragranceIntelligencePage() {
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 12 }}>
+            <div className="ar-grid-2" style={{ gap: 12 }}>
               <div className="ar-field">
                 <label className="ar-label">
                   Fragrance Name <span className="req">*</span>
@@ -1181,7 +1181,7 @@ export default function FragranceIntelligencePage() {
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+            <div className="ar-grid-3" style={{ gap: 12 }}>
               <div className="ar-field">
                 <label className="ar-label">Source Classification</label>
                 <select
@@ -1265,7 +1265,7 @@ export default function FragranceIntelligencePage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="ar-grid-2" style={{ gap: 12 }}>
               <div className="ar-field">
                 <label className="ar-label">Top Notes (comma-separated)</label>
                 <input
@@ -1311,7 +1311,7 @@ export default function FragranceIntelligencePage() {
             {/* Optional Local Benchmark / Perfume Reference Picker */}
             <div className="ar-field" style={{ padding: 12, borderRadius: 10, background: '#fafaf9', border: '1px solid var(--ar-border)' }}>
               <label className="ar-label">Optional Reference Inspiration (Never replaces private name)</label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="ar-grid-2" style={{ gap: 10 }}>
                 <input
                   type="text"
                   className="ar-input"
@@ -1364,7 +1364,7 @@ export default function FragranceIntelligencePage() {
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 6 }}>
+            <div className="ar-modal-footer" style={{ padding: '12px 0 0', background: 'transparent', borderTop: 'none', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button
                 type="button"
                 className="ar-btn-secondary"
@@ -1426,7 +1426,7 @@ export default function FragranceIntelligencePage() {
               />
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="ar-grid-2" style={{ gap: 12 }}>
               <div className="ar-field">
                 <label className="ar-label">CNO Batch Serial (Optional)</label>
                 <input
@@ -1449,7 +1449,7 @@ export default function FragranceIntelligencePage() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div className="ar-grid-2" style={{ gap: 12 }}>
               <div className="ar-field">
                 <label className="ar-label">Concentration % (Optional)</label>
                 <input
@@ -1485,7 +1485,7 @@ export default function FragranceIntelligencePage() {
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 6 }}>
+            <div className="ar-modal-footer" style={{ padding: '12px 0 0', background: 'transparent', borderTop: 'none', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button
                 type="button"
                 className="ar-btn-secondary"
@@ -1708,7 +1708,7 @@ export default function FragranceIntelligencePage() {
       {/* Search & Filters Toolbar */}
       <div className="ar-card" style={{ padding: '16px 18px', marginBottom: 18 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: '2 1 240px', minWidth: 210 }}>
+          <div style={{ position: 'relative', flex: '2 1 220px', minWidth: 0 }}>
             <Search
               size={15}
               style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--ar-text-sub)' }}
@@ -1965,6 +1965,8 @@ export default function FragranceIntelligencePage() {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 10,
               padding: '12px 18px',
               borderTop: '1px solid var(--ar-border)',
               fontSize: 13,

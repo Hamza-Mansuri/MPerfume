@@ -449,7 +449,7 @@ export default function RejectedTrialsPage() {
           gap: 12,
         }}
       >
-        <div style={{ position: 'relative', flex: 1, minWidth: 260 }}>
+        <div className="ar-filter-primary" style={{ position: 'relative', flex: 1, minWidth: 260 }}>
           <Search
             size={14}
             style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}
@@ -464,22 +464,24 @@ export default function RejectedTrialsPage() {
           />
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <div style={{ width: 170 }}>
+        <div className="ar-filter-actions" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ minWidth: 0, flex: '1 1 150px' }}>
             <ArSelect
               label="Supplier"
               value={supplierFilter}
               onChange={setSupplierFilter}
               options={supplierOptions}
+              width="100%"
             />
           </div>
 
-          <div style={{ width: 190 }}>
+          <div style={{ minWidth: 0, flex: '1 1 150px' }}>
             <ArSelect
               label="Rejection Reason"
               value={reasonFilter}
               onChange={setReasonFilter}
               options={reasonOptions}
+              width="100%"
             />
           </div>
         </div>
@@ -488,7 +490,8 @@ export default function RejectedTrialsPage() {
       {/* Table Section */}
       <div className="ar-card" style={{ padding: 0, overflow: 'hidden' }}>
         <div className="ar-table-container">
-          <table className="ar-table">
+          <div className="ar-table-scroll">
+            <table className="ar-table">
             <thead>
               <tr>
                 <th style={{ width: '13%' }}>Sample / CNO</th>
@@ -710,6 +713,7 @@ export default function RejectedTrialsPage() {
               )}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </div>

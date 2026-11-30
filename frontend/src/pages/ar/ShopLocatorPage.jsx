@@ -289,7 +289,7 @@ export default function ShopLocatorPage() {
           </div>
 
           {/* Stock Toggles */}
-          <div style={{ display: 'flex', gap: 14, alignItems: 'center', paddingTop: 16 }}>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', paddingTop: 12 }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: '#334155', cursor: 'pointer' }}>
               <input
                 type="checkbox"
@@ -388,7 +388,7 @@ export default function ShopLocatorPage() {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))',
               gap: '1.25rem',
             }}
           >
@@ -858,7 +858,7 @@ export default function ShopLocatorPage() {
                 >
                   EXACT LOCATION IN OWNER'S SHOP:
                 </small>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 10 }}>
+                <div className="ar-responsive-4" style={{ gap: 8, marginTop: 10 }}>
                   <div style={{ background: '#ffffff', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(153, 194, 41, 0.3)' }}>
                     <small style={{ color: '#64748b', fontSize: 10.5, display: 'block' }}>ZONE</small>
                     <strong style={{ fontSize: 12, color: '#0f172a' }}>

@@ -524,7 +524,7 @@ export default function IntelligentScentMatcher({
 
         {/* 1. TOP NOTES (Head Notes) */}
         <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#d97706', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               ▲ Top Notes (First 15m)
             </span>
@@ -541,9 +541,9 @@ export default function IntelligentScentMatcher({
                   type="button"
                   onClick={() => togglePreset(p, topNotes, setTopNotes)}
                   style={{
-                    padding: '2px 8px',
+                    padding: '5px 10px',
                     borderRadius: 999,
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: 600,
                     cursor: 'pointer',
                     border: active ? '1px solid #d97706' : '1px solid #e2e8f0',
@@ -611,7 +611,7 @@ export default function IntelligentScentMatcher({
 
         {/* 2. HEART / MIDDLE NOTES */}
         <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#0284c7', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               ◆ Heart / Middle Notes (2–4h)
             </span>
@@ -628,9 +628,9 @@ export default function IntelligentScentMatcher({
                   type="button"
                   onClick={() => togglePreset(p, heartNotes, setHeartNotes)}
                   style={{
-                    padding: '2px 8px',
+                    padding: '5px 10px',
                     borderRadius: 999,
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: 600,
                     cursor: 'pointer',
                     border: active ? '1px solid #0284c7' : '1px solid #e2e8f0',
@@ -698,7 +698,7 @@ export default function IntelligentScentMatcher({
 
         {/* 3. BASE NOTES */}
         <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, marginBottom: 6 }}>
             <span style={{ fontSize: 12, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               ▼ Base Notes (6–12h+ Drydown)
             </span>
@@ -715,9 +715,9 @@ export default function IntelligentScentMatcher({
                   type="button"
                   onClick={() => togglePreset(p, baseNotes, setBaseNotes)}
                   style={{
-                    padding: '2px 8px',
+                    padding: '5px 10px',
                     borderRadius: 999,
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: 600,
                     cursor: 'pointer',
                     border: active ? '1px solid #16a34a' : '1px solid #e2e8f0',

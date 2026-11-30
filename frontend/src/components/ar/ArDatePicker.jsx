@@ -247,6 +247,7 @@ export default function ArDatePicker({
         type="button"
         disabled={disabled}
         onClick={toggleModal}
+        className="ar-datepicker-trigger"
         style={{
           width: '100%',
           height: '38px',
@@ -307,6 +308,7 @@ export default function ArDatePicker({
       {isOpen &&
         createPortal(
           <div
+            className="ar-modal-backdrop"
             onClick={(e) => {
               if (e.target === e.currentTarget) setIsOpen(false);
             }}
@@ -323,6 +325,7 @@ export default function ArDatePicker({
             }}
           >
             <div
+              className="ar-datepicker-modal"
               style={{
                 backgroundColor: '#ffffff',
                 borderRadius: '16px',
@@ -330,6 +333,7 @@ export default function ArDatePicker({
                 border: '1px solid #e2e8f0',
                 width: '640px',
                 maxWidth: '96vw',
+                maxHeight: '92dvh',
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -404,6 +408,7 @@ export default function ArDatePicker({
                     <button
                       key={idx}
                       type="button"
+                      className="ar-datepicker-preset-btn"
                       onClick={() => handlePresetSelect(p.date)}
                       style={{
                         width: '100%',
@@ -649,6 +654,7 @@ export default function ArDatePicker({
 
               {/* Footer */}
               <div
+                className="ar-modal-footer"
                 style={{
                   display: 'flex',
                   alignItems: 'center',

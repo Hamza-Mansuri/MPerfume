@@ -163,8 +163,8 @@ export default function AdminPage() {
             <p className="eyebrow">Catalog Administration</p>
             <h1>Store Catalog Inventory</h1>
           </div>
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-            <div style={{ position: 'relative', width: '260px' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', width: '100%', maxWidth: '520px' }}>
+            <div style={{ position: 'relative', flex: '1 1 220px', minWidth: 0 }}>
               <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: '#9c8e80' }} />
               <input
                 type="text"
@@ -307,6 +307,7 @@ export default function AdminPage() {
               {govPerfumes.map((p) => (
                 <div
                   key={p._id}
+                  className="mp-admin-gov-row"
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '1.2fr 1fr 1fr 1.6fr auto',

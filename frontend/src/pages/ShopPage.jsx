@@ -256,7 +256,7 @@ export default function ShopPage() {
               className="product-grid"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))',
                 gap: '24px',
                 minHeight: '480px',
               }}
@@ -311,7 +311,7 @@ export default function ShopPage() {
                   <span>Previous</span>
                 </button>
 
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
                   {getPageNumbers().map((pNum, idx) =>
                     pNum === '...' ? (
                       <span

@@ -190,7 +190,7 @@ export default function StartMeetingModal({ isOpen, onClose, appointment, onMeet
               marginBottom: '20px',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
               <div>
                 <span
                   style={{
@@ -243,6 +243,8 @@ export default function StartMeetingModal({ isOpen, onClose, appointment, onMeet
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 10,
             }}
           >
             <div>
@@ -282,7 +284,7 @@ export default function StartMeetingModal({ isOpen, onClose, appointment, onMeet
             >
               How long is this meeting?
             </label>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px', marginBottom: '10px' }}>
+            <div className="ar-responsive-4" style={{ gap: '8px', marginBottom: '10px' }}>
               {DURATION_PRESETS.map((preset) => (
                 <button
                   key={preset.minutes}
@@ -352,7 +354,7 @@ export default function StartMeetingModal({ isOpen, onClose, appointment, onMeet
           </div>
 
           {/* Action buttons */}
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+          <div className="ar-modal-footer" style={{ padding: '12px 0 0', background: 'transparent', borderTop: 'none', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
             <button
               type="button"
               onClick={onClose}

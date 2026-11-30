@@ -341,12 +341,12 @@ export default function InventoryManagementPage() {
           </div>
 
           {/* Quick Search */}
-          <div style={{ position: 'relative', minWidth: '220px' }}>
+          <div style={{ position: 'relative', flex: '1 1 220px', maxWidth: '100%' }}>
             <Search size={15} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
             <input
               type="text"
               className="ar-input"
-              style={{ paddingLeft: '32px', fontSize: 13, height: '36px' }}
+              style={{ paddingLeft: '32px', fontSize: 13 }}
               placeholder="Search serial, code, supplier..."
               value={searchTerm}
               onChange={(e) => {

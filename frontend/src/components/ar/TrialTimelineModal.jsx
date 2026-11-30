@@ -777,12 +777,12 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
   return (
     <div className="ar-modal-backdrop" onClick={onClose}>
       <div
-        className="ar-modal"
+        className="ar-modal ar-modal-sheet"
         style={{
           width: '92vw',
           maxWidth: 1450,
-          height: '92vh',
-          maxHeight: '92vh',
+          height: '92dvh',
+          maxHeight: '92dvh',
           display: 'flex',
           flexDirection: 'column',
           padding: 0,
@@ -1838,7 +1838,7 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
 
             {/* Action Buttons: Pass vs Reject */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, paddingTop: 8 }}>
-              <div style={{ display: 'flex', gap: 10 }}>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   className="ar-btn-primary"
@@ -1889,6 +1889,7 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
 
         {/* Modal Footer */}
         <div
+          className="ar-modal-footer"
           style={{
             padding: '1rem 1.75rem',
             background: '#f8fafc',
@@ -1974,7 +1975,7 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
                 </div>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div className="ar-modal-footer" style={{ padding: '12px 0 0', background: 'transparent', borderTop: 'none', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button
                   type="button"
                   className="ar-btn-secondary"
@@ -2036,7 +2037,7 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
                 {/* Date & Time Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="ar-responsive-2" style={{ gap: 10 }}>
                   <div>
                     <label className="ar-label" style={{ fontSize: 11 }}>End Date</label>
                     <input
@@ -2137,7 +2138,7 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div className="ar-modal-footer" style={{ padding: '12px 0 0', background: 'transparent', borderTop: 'none', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button
                   type="button"
                   className="ar-btn-secondary"
@@ -2196,7 +2197,7 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
                 {/* Start Date & Start Time */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="ar-responsive-2" style={{ gap: 10 }}>
                   <div>
                     <label className="ar-label" style={{ fontSize: 11 }}>Start Date</label>
                     <input
@@ -2218,7 +2219,7 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
                 </div>
 
                 {/* End Date & End Time */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="ar-responsive-2" style={{ gap: 10 }}>
                   <div>
                     <label className="ar-label" style={{ fontSize: 11 }}>End Date (Optional)</label>
                     <input
@@ -2364,7 +2365,7 @@ export default function TrialTimelineModal({ trial, initialSlotIdx = 0, onClose,
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div className="ar-modal-footer" style={{ padding: '12px 0 0', background: 'transparent', borderTop: 'none', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button
                   type="button"
                   className="ar-btn-secondary"

@@ -135,19 +135,18 @@ export default function AiDiscoveryPage() {
         style={{
           background: 'linear-gradient(135deg, #181410 0%, #282017 100%)',
           color: '#e8dcce',
-          padding: '12px 0',
+          padding: '12px 16px',
           borderTop: '1px solid rgba(198, 165, 107, 0.35)',
           borderBottom: '1px solid rgba(198, 165, 107, 0.35)',
           overflow: 'hidden',
-          whiteSpace: 'nowrap',
           fontSize: '11.5px',
           fontWeight: 700,
-          letterSpacing: '0.14em',
+          letterSpacing: '0.12em',
           textTransform: 'uppercase',
           textAlign: 'center',
         }}
       >
-        <div style={{ display: 'inline-flex', gap: '28px', flexWrap: 'wrap', justifyContent: 'center' }}>
+        <div style={{ display: 'inline-flex', gap: '12px 24px', flexWrap: 'wrap', justifyContent: 'center' }}>
           <span>✦ Intelligent Note Pyramid</span>
           <span>✦ Pure Royal Dehn Al Oud</span>
           <span>✦ Taif Rose Essence</span>
@@ -169,7 +168,7 @@ export default function AiDiscoveryPage() {
               background: '#ffffff',
               border: '1px solid #ebdcd0',
               borderRadius: 24,
-              padding: '36px 32px',
+              padding: 'clamp(20px, 4vw, 36px) clamp(18px, 4vw, 32px)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',

@@ -53,7 +53,7 @@ export default function LoginPage() {
             borderRadius: '24px',
             border: '1px solid rgba(198, 165, 107, 0.3)',
             boxShadow: '0 25px 60px -15px rgba(50, 35, 20, 0.1)',
-            padding: '38px',
+            padding: 'clamp(22px, 5vw, 38px)',
             maxWidth: '480px',
             margin: '0 auto',
             position: 'relative',
@@ -284,6 +284,8 @@ export default function LoginPage() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: '10px',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

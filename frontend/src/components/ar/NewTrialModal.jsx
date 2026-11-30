@@ -404,12 +404,12 @@ export default function NewTrialModal({ onClose, onTrialCreated }) {
   return (
     <div className="ar-modal-backdrop" onClick={onClose}>
       <div
-        className="ar-modal"
+        className="ar-modal ar-modal-sheet"
         style={{
           width: '92vw',
           maxWidth: 1350,
-          height: '90vh',
-          maxHeight: '90vh',
+          height: '90dvh',
+          maxHeight: '90dvh',
           display: 'flex',
           flexDirection: 'column',
           padding: 0,
@@ -611,7 +611,7 @@ export default function NewTrialModal({ onClose, onTrialCreated }) {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
                 gap: 16,
               }}
             >
@@ -760,7 +760,7 @@ export default function NewTrialModal({ onClose, onTrialCreated }) {
                     </div>
 
                     {/* Applied Date & Time */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div className="ar-responsive-2" style={{ gap: 8 }}>
                       <div>
                         <label className="ar-label" style={{ fontSize: 11 }}>Applied Date</label>
                         <input
@@ -860,7 +860,7 @@ export default function NewTrialModal({ onClose, onTrialCreated }) {
                     </div>
 
                     {/* Temperature Input & Source */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div className="ar-responsive-2" style={{ gap: 8 }}>
                       <div>
                         <label className="ar-label" style={{ fontSize: 11 }}>
                           Temperature <span style={{ color: '#dc2626' }}>*</span>
@@ -950,6 +950,7 @@ export default function NewTrialModal({ onClose, onTrialCreated }) {
 
         {/* Modal Footer */}
         <div
+          className="ar-modal-footer"
           style={{
             padding: '1rem 1.75rem',
             background: '#f8fafc',
@@ -1005,9 +1006,9 @@ export default function NewTrialModal({ onClose, onTrialCreated }) {
             <div
               className="ar-modal"
               style={{
-                width: '80vw',
+                width: '92vw',
                 maxWidth: 900,
-                maxHeight: '80vh',
+                maxHeight: '85dvh',
                 display: 'flex',
                 flexDirection: 'column',
                 padding: 0,
